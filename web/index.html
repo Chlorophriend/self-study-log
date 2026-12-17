@@ -212,11 +212,20 @@ body.mini .wrap{padding:0;gap:0;max-width:none;margin:0}
 kbd{font-family:var(--mono);font-size:.82em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .chunks{display:flex;flex-direction:column;gap:6px}
-.chk{display:grid;grid-template-columns:1.2rem 5.6rem minmax(0,1fr) 2.2rem;gap:6px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--soft)}
+.chk{display:grid;grid-template-columns:1.6rem 5.6rem minmax(0,1fr) 2.2rem;gap:6px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--soft)}
 .chk:last-child{border-bottom:0}
 .chk .done{grid-column:2/-1;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
 .chk select{grid-column:2;padding:6px 4px}
 .chk textarea{grid-column:3/-1;resize:vertical;min-height:2.3rem}
+.chk .mv{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}
+.chk .mv .btn{min-width:2.4rem}
+.chk .mv .btn:disabled{opacity:.3;cursor:not-allowed}
+/* drag handle: the number plus a dot grip, the full height of the chunk; touch-action:none lets a finger drag it instead of scrolling */
+.chk .grip{grid-column:1;grid-row:1/span 3;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:9px;border-radius:5px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted)}
+.chk .grip:hover{background:var(--soft);color:var(--ink)}
+.chk .grip i{width:10px;height:16px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.7px) 0 0/5px 5.33px}
+.chk.drag{position:relative;z-index:3;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.3);border-radius:6px;outline:1px solid var(--line)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important}
 .pts.pct{grid-auto-columns:minmax(0,1fr)}
 .pts.pct .pt{font-size:.78rem;padding:8px 0}
 .anc.three span{flex:1}
@@ -1083,11 +1092,16 @@ function chunkEd(){const el=$('#f-chunks');if(!el||!sheetCtx||sheetCtx.kind!=='t
   let h='<div class="head"><h3>Chunks</h3><span class="row"><span class="muted small">Split evenly into</span>'+[2,3,4].map(n=>'<button type="button" class="btn sm" data-act="ch-split" data-v="'+n+'">'+n+'</button>').join('')+'<button type="button" class="btn sm" data-act="ch-add">Add chunk</button></span></div>';
   if(!ch.length)h+='<p class="muted small">Enter the total time first. The task is one piece by default; split it to work in chunks, each with its own goal post.</p>';
   else h+='<div class="chunks">'+ch.map((x,i)=>x.done?'<div class="chk"><span class="mono small">'+(i+1)+'</span><span class="done">'+fmtMin(x.min)+' · done'+(isNum(x.gas)?' · '+esc(GAS[x.gas+2].toLowerCase()):isNum(x.pct)?' · goal post '+x.pct+'%':'')+(x.goal?' · '+esc(x.goal):'')+'</span></div>':
-      '<div class="chk" data-i="'+i+'"><span class="mono small">'+(i+1)+'</span><input class="in" type="number" inputmode="decimal" min="0.25" step="0.25" data-ch="min" value="'+hrs(x.min)+'" aria-label="Hours for chunk '+(i+1)+'"'+(multi?'':' disabled title="Follows the total time"')+'><input class="in" data-ch="goal" value="'+esc(x.goal||'')+'" placeholder="Goal post (optional)" aria-label="Goal post for chunk '+(i+1)+'">'+
+      '<div class="chk" data-i="'+i+'">'+(multi?'<span class="grip mono small" data-grip title="Hold and drag to move chunk '+(i+1)+'">'+(i+1)+'<i></i></span>':'<span class="mono small">'+(i+1)+'</span>')+'<input class="in" type="number" inputmode="decimal" min="0.25" step="0.25" data-ch="min" value="'+hrs(x.min)+'" aria-label="Hours for chunk '+(i+1)+'"'+(multi?'':' disabled title="Follows the total time"')+'><input class="in" data-ch="goal" value="'+esc(x.goal||'')+'" placeholder="Goal post (optional)" aria-label="Goal post for chunk '+(i+1)+'">'+
       (multi?'<button type="button" class="btn sm ghost" data-act="ch-del" aria-label="Remove chunk '+(i+1)+'">✕</button>':'<span></span>')+
       '<select class="in" data-ch="lvl" aria-label="How challenging chunk '+(i+1)+' is">'+[1,2,3].map(v=>'<option value="'+v+'"'+((x.lvl||2)===v?' selected':'')+'>'+LVL[v]+'</option>').join('')+'</select>'+
-      '<textarea class="in" rows="1" data-ch="note" placeholder="Description for the calendar event (optional)" aria-label="Description of chunk '+(i+1)+'">'+esc(x.note||'')+'</textarea></div>').join('')+'</div>'+
-    '<p class="muted small" id="ch-sum">'+chSum()+'</p><p class="tip">Easy, Medium or Hard sets the time of day: hard and long chunks go to the hours where your attention is best, easy ones to your weaker hours. The description is copied into the calendar event.</p>';
+      '<textarea class="in" rows="1" data-ch="note" placeholder="Description for the calendar event (optional)" aria-label="Description of chunk '+(i+1)+'">'+esc(x.note||'')+'</textarea>'+
+      // order tools: finished chunks stay where they are, so an open chunk moves only among the open ones
+      (multi?'<div class="mv"><button type="button" class="btn sm ghost" data-act="ch-up" aria-label="Move chunk '+(i+1)+' up"'+(i===0||ch[i-1].done?' disabled':'')+'>↑</button>'+
+        '<button type="button" class="btn sm ghost" data-act="ch-down" aria-label="Move chunk '+(i+1)+' down"'+(i===ch.length-1?' disabled':'')+'>↓</button>'+
+        '<button type="button" class="btn sm ghost" data-act="ch-ins" aria-label="Add a chunk after chunk '+(i+1)+'">+ Chunk after '+(i+1)+'</button></div>':'')+
+      '</div>').join('')+'</div>'+
+    '<p class="muted small" id="ch-sum">'+chSum()+'</p><p class="tip">Chunks are worked and placed on the calendar in this order. To reorder, hold a chunk’s number and drag it, or use ↑ and ↓; “+ Chunk after” adds one in between. Easy, Medium or Hard sets the time of day: hard and long chunks go to the hours where your attention is best, easy ones to your weaker hours. The description is copied into the calendar event.</p>';
   el.innerHTML=h;}
 function chSum(){const ch=sheetCtx.chunks;return ch.length>1?ch.length+' chunks, '+fmtMin(sumMin(ch))+' in total. Hours per chunk; the total follows them.':'One piece of '+fmtMin(sumMin(ch))+'.';}
 function estInput(){if(!sheetCtx||sheetCtx.kind!=='task')return;const ch=sheetCtx.chunks;if(ch.length>1)return;const m=Math.round((parseFloat($('#f-est').value)||0)*60);
@@ -1534,6 +1548,12 @@ document.addEventListener('click',e=>{
       const n=+b.dataset.v,each=Math.round(tot/n/5)*5,out=[];for(let i=0;i<n;i++)out.push(Object.assign({},op[i]||newChunk(0),{min:i<n-1?each:tot-each*(n-1)}));
       sheetCtx.dropped=(sheetCtx.dropped||[]).concat(op.slice(n).filter(x=>x.ev).map(x=>x.ev));sheetCtx.chunks=dn.concat(out);$('#f-err').textContent='';chunkEd();bankBox();break;}
     case 'ch-add':{const ch=sheetCtx.chunks;if(!ch.length){const m=Math.round((parseFloat($('#f-est').value)||0)*60);if(m>0)ch.push(newChunk(m));}ch.push(newChunk(60));chunkEd();bankBox();break;}
+    case 'ch-up':case 'ch-down':{const ch=sheetCtx.chunks,i=+b.closest('.chk').dataset.i,j=act==='ch-up'?i-1:i+1;
+      if(!ch[i]||!ch[j]||ch[i].done||ch[j].done)break;const x=ch[i];ch[i]=ch[j];ch[j]=x;chunkEd();bankBox();
+      // keep the keyboard on the chunk that moved, or on the other arrow when it reached the end
+      const row=$('#f-chunks .chk[data-i="'+j+'"]');if(row){const k=row.querySelector('[data-act="'+act+'"]:not(:disabled)')||row.querySelector('.mv button:not(:disabled)');if(k)k.focus();}break;}
+    case 'ch-ins':{const i=+b.closest('.chk').dataset.i;if(!sheetCtx.chunks[i])break;sheetCtx.chunks.splice(i+1,0,newChunk(60));chunkEd();bankBox();
+      const f=$('#f-chunks .chk[data-i="'+(i+1)+'"] [data-ch="min"]');if(f){f.focus();f.select();}break;}
     case 'ch-del':{const i=+b.closest('.chk').dataset.i,x=sheetCtx.chunks[i];if(!x||x.done)break;if(x.ev)sheetCtx.dropped.push(x.ev);sheetCtx.chunks.splice(i,1);
       if(sheetCtx.chunks.length===1&&!sheetCtx.chunks[0].done)$('#f-est').value=hrs(sheetCtx.chunks[0].min);chunkEd();bankBox();break;}
     case 'checkin':checkinSheet();break;
@@ -1635,6 +1655,32 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();});
+/* hold a chunk's handle and drag to reorder (mouse, pen or finger). The row follows the pointer and trades places with an
+   open neighbour once the pointer passes that neighbour's middle; finished chunks are never crossed. Dropping writes the order. */
+let chDrag=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('#f-chunks [data-grip]');if(!g||e.button>0||!sheetCtx||sheetCtx.kind!=='task')return;
+  e.preventDefault();const row=g.closest('.chk'),sc=$('#sheet-body');try{g.setPointerCapture(e.pointerId);}catch(err){}
+  chDrag={row:row,pid:e.pointerId,y0:e.clientY,s0:sc.scrollTop,sc:sc,y:e.clientY};row.classList.add('drag');document.body.classList.add('dragging');});
+function chDragPlace(){const d=chDrag;d.row.style.transform='translateY('+(d.y-d.y0+d.sc.scrollTop-d.s0)+'px)';}
+function chDragSwap(){const d=chDrag;let moved=true;
+  while(moved){moved=false;const nx=d.row.nextElementSibling,pv=d.row.previousElementSibling;
+    // offsetTop ignores the transform, so the start point shifts by exactly how far the row moved in the list
+    if(nx&&nx.matches('.chk[data-i]')){const b=nx.getBoundingClientRect();if(d.y>b.top+b.height/2){const t0=d.row.offsetTop;nx.after(d.row);d.y0+=d.row.offsetTop-t0;moved=true;}}
+    if(!moved&&pv&&pv.matches('.chk[data-i]')){const b=pv.getBoundingClientRect();if(d.y<b.top+b.height/2){const t0=d.row.offsetTop;pv.before(d.row);d.y0+=d.row.offsetTop-t0;moved=true;}}}
+  chDragPlace();}
+// near the sheet's top or bottom edge the sheet scrolls, for as long as the pointer stays there
+function chDragScroll(){const d=chDrag;if(!d)return;const r=d.sc.getBoundingClientRect(),v=d.y<r.top+48?-10:d.y>r.bottom-48?10:0;
+  if(v){const before=d.sc.scrollTop;d.sc.scrollTop+=v;if(d.sc.scrollTop!==before)chDragSwap();}d.raf=requestAnimationFrame(chDragScroll);}
+document.addEventListener('pointermove',e=>{const d=chDrag;if(!d||e.pointerId!==d.pid)return;e.preventDefault();d.y=e.clientY;chDragSwap();if(!d.raf)d.raf=requestAnimationFrame(chDragScroll);});
+function chDragEnd(e,cancel){const d=chDrag;if(!d||e.pointerId!==d.pid)return;chDrag=null;if(d.raf)cancelAnimationFrame(d.raf);
+  d.row.classList.remove('drag');d.row.style.transform='';document.body.classList.remove('dragging');
+  const el=$('#f-chunks');if(!el||!sheetCtx||sheetCtx.kind!=='task')return;
+  const ch=sheetCtx.chunks,order=Array.from(el.querySelectorAll('.chk[data-i]')).map(r=>+r.dataset.i);
+  if(order.every((v,k)=>!k||order[k-1]<v))return;   // dropped where it started
+  if(cancel){chunkEd();return;}                     // the browser took the gesture: put the rows back
+  let q=0;sheetCtx.chunks=ch.map(x=>x.done?x:ch[order[q++]]);chunkEd();bankBox();}
+document.addEventListener('pointerup',e=>chDragEnd(e,false));
+document.addEventListener('pointercancel',e=>chDragEnd(e,true));
 document.addEventListener('input',e=>{const id=e.target.id,ck=e.target.dataset&&e.target.dataset.ch;
   if(id==='f-est')estInput();
   if(id==='c-extra')delete e.target.dataset.auto;
