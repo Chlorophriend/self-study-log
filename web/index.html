@@ -181,11 +181,11 @@ svg .base{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4}
 .scroll{overflow-x:auto}
 
 /* setup */
-.ed{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--soft);align-items:center}
+.ed{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--soft);align-items:center}
 .ed:first-child{border-top:0}
 .ed .w{grid-column:1/-1;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:.85rem}
 .ed.h{grid-template-columns:minmax(0,1fr) 5rem auto}
-@media (max-width:480px){.ed{grid-template-columns:1fr 1fr}.ed > .in:first-child{grid-column:1/-1}.ed.h{grid-template-columns:minmax(0,1fr) 4rem auto}.ed.h > .in:first-child{grid-column:auto}}
+@media (max-width:480px){.ed{grid-template-columns:1fr 1fr 1fr}.ed > .in:first-child{grid-column:1/-1}.ed.h{grid-template-columns:minmax(0,1fr) 4rem auto}.ed.h > .in:first-child{grid-column:auto}}
 textarea.code{font-family:var(--mono);font-size:.8rem;min-height:220px;resize:vertical;white-space:pre;overflow:auto}
 .method{max-width:68ch;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:5px;font-size:.88rem;z-index:30;max-width:calc(100% - 32px)}
@@ -212,8 +212,17 @@ body.mini .wrap{padding:0;gap:0;max-width:none;margin:0}
 kbd{font-family:var(--mono);font-size:.82em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .chunks{display:flex;flex-direction:column;gap:6px}
-.chk{display:grid;grid-template-columns:1.2rem 4.8rem minmax(0,1fr) 2.2rem;gap:6px;align-items:center}
+.chk{display:grid;grid-template-columns:1.2rem 5.6rem minmax(0,1fr) 2.2rem;gap:6px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--soft)}
+.chk:last-child{border-bottom:0}
 .chk .done{grid-column:2/-1;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.chk select{grid-column:2;padding:6px 4px}
+.chk textarea{grid-column:3/-1;resize:vertical;min-height:2.3rem}
+.pts.pct{grid-auto-columns:minmax(0,1fr)}
+.pts.pct .pt{font-size:.78rem;padding:8px 0}
+.anc.three span{flex:1}
+.anc.three span:nth-child(2){text-align:center}
+.anc.three span:last-child{text-align:right}
+.tip{font-size:.85rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -328,17 +337,24 @@ kbd{font-family:var(--mono);font-size:.82em;border:1px solid var(--line);border-
     <div class="panel">
       <h2>What the measures are based on</h2>
       <div class="method">
-        <p><b>Mood, energy, tension.</b> Momentary affect is usually described on three axes: pleasantness, energetic arousal and tense arousal (Russell, 1980; Thayer, 1989; Wilhelm &amp; Schoebi, 2007). One item each keeps a rating under ten seconds.</p>
-        <p><b>When ratings are taken.</b> Ratings are tied to the start and end of work, which is event-based experience sampling. It avoids asking you to remember how a session felt later, and the before/after difference shows what a kind of work does to you.</p>
-        <p><b>No preset answer.</b> The scales start blank. A slider with a default position pulls answers toward it.</p>
-        <p><b>Estimate ratio.</b> Actual minutes divided by planned minutes for finished tasks. People underestimate their own task time fairly reliably (Buehler, Griffin &amp; Ross, 1994), and the ratio per work type tells you how much to pad.</p>
+        <p><b>Mood, energy, tension.</b> Momentary affect is usually described on three axes: pleasantness, energetic arousal and tense arousal (Russell, 1980; Thayer, 1989; Wilhelm &amp; Schoebi, 2007). One item each keeps a rating under ten seconds. Each scale has a labelled middle (“Neither”) and “Very” at both ends, so 7 means an unusually strong state rather than a good ordinary one. With the first wording many before-session ratings sat at the top of the scale, where a scale can no longer show change.</p>
+        <p><b>Before a session</b> you rate mood, energy and tension, how much you want to work on the task, and how demanding you expect it to be; for a chunk with a goal post, also the chance you give yourself of reaching it. <b>After it</b> you rate the same three feelings, how demanding it was, what share of the session your attention was on the task, how much you got done against what you planned, and, for a goal post, how far you got.</p>
+        <p><b>Attention on task.</b> A share of the session from 0 to 100%, close to how experience-sampling studies ask about mind-wandering (Killingsworth &amp; Gilbert, 2010). A share is easier to anchor than “how focused were you”, and share × minutes gives focused time.</p>
+        <p><b>Done against the plan.</b> Rated against the session's own plan, with “About what I planned” in the middle, so beating the plan can be reported. This rates output, which feelings can't stand in for.</p>
+        <p><b>Goal posts.</b> A chunk's goal post is rated on Goal Attainment Scaling, from −2 (much less than the goal) through 0 (met) to +2 (much more) (Kiresuk &amp; Sherman, 1968). The chance you give beforehand is compared with what happens through the Brier score (Brier, 1950).</p>
+        <p><b>Day productivity.</b> “Compared with a typical workday for you, how productive was today?”, 0 to 10, after the WHO Health and Work Performance Questionnaire (Kessler et al., 2003). It is the yardstick the other items are checked against.</p>
         <p><b>Mental demand.</b> A single item adapted from the NASA Task Load Index (Hart &amp; Staveland, 1988).</p>
-        <p><b>Weekly screen.</b> The PHQ-4 (Kroenke et al., 2009): two anxiety items and two depression items, each scored 0 to 3. A pair scoring 3 or more is the usual cut-off for follow-up. It is a screen and cannot diagnose anything.</p>
-        <p><b>Chunks and goal posts.</b> A long task can be split into chunks of the length you choose, each with an optional goal post: a concrete target set before you start. After a chunk you rate how much of the goal post you reached, which measures progress without leaning on mood. Calendar placeholders only hold time; your chunks decide the length.</p>
-        <p><b>Expectation and reality.</b> Before a session you predict how demanding it will be and how much progress you will make; afterwards you rate what happened. Forecasts of one's own experience are off in consistent directions (Wilson &amp; Gilbert, 2003), and the gap for each kind of work is something you can plan around.</p>
+        <p><b>When ratings are taken.</b> Ratings are tied to the start and end of work, which is event-based experience sampling. It avoids asking you to remember how a session felt later. The scales start blank: a slider with a default position pulls answers toward it.</p>
+        <p><b>Two-week screen.</b> The PHQ-4 (Kroenke et al., 2009): two anxiety items and two depression items about the last two weeks, each scored 0 to 3. It is asked every 14 days, so the periods don't overlap. A pair scoring 3 or more is the usual cut-off for follow-up. It is a screen and cannot diagnose anything.</p>
+        <p><b>Item versions.</b> Every answer is stored with the version of its question. The first focus and progress items were replaced by attention on task and done against the plan; their old answers are kept and exported but never averaged with the new ones. Mood, energy, tension and demand kept their meaning with new end labels, so their charts run on across the change.</p>
+        <p><b>How steadily the scales are used.</b> About one session in five asks one feeling question twice, minutes apart. How closely the two answers agree shows how much of a change between two ratings could be noise.</p>
+        <p><b>What a kind of work does to you.</b> A plain after-minus-before difference mostly reflects where you started: high starts tend to fall and low starts to rise, which is regression to the mean (Barnett, van der Pols &amp; Dobson, 2005). So the after-rating is compared with what your before-rating predicts.</p>
+        <p><b>When to do hard work.</b> Mental performance changes over the day, and demanding analytic work goes best at your own peak time (May, Hasher &amp; Stoltzfus, 1993; Schmidt et al., 2007). The log scores each part of the day from attention and done-against-plan after your sessions there, each against your own average. Until a part of the day has enough sessions it leans on the general pattern of a late-morning peak and a late-night low. Chunks marked Hard, and long chunks, lean toward your best part of the working day, and Easy and short ones toward your weakest. A day of delay outweighs a better hour, so work is never pushed far back. Open-ended idea work can be the exception and go better off-peak (Wieth &amp; Zacks, 2011). Each entry keeps the time zone it was made in, so travelling doesn't relabel past work.</p>
+        <p><b>Estimate ratio.</b> Actual minutes divided by planned minutes for finished tasks. People underestimate their own task time fairly reliably (Buehler, Griffin &amp; Ross, 1994), and the ratio per work type tells you how much to pad.</p>
+        <p><b>Expectation and reality.</b> Forecasts of one's own experience are off in consistent directions (Wilson &amp; Gilbert, 2003), and the gap for each kind of work is something you can plan around.</p>
         <p><b>When the analysis runs.</b> Nothing is scheduled. Every chart and finding is recalculated from your stored entries each time you open Insights, for the range you pick. The 4-day check-up always compares the last 4 days with the 28 days before them, and calls a value out of range when it sits more than one standard deviation from your own average.</p>
         <p><b>Work logged afterwards.</b> A session logged from memory gets one overall rating, with no separate before and after. Remembered feelings drift toward the most intense moment, the ending, and your mood while answering, so a remembered before-and-after pair mostly measures memory (Kahneman et al., 1993; Robinson &amp; Clore, 2002). These entries count fully for time, are marked as recalled, and stay out of rating averages unless you include them on the Insights tab.</p>
-        <p><b>Reading the findings.</b> Every comparison shows how many entries it rests on and stays hidden until there are enough. They are correlations within one person. To test one, change that one thing for two weeks and watch the same chart.</p>
+        <p><b>Reading the findings.</b> Comparisons between groups need 5 sessions per group. Correlations are shown from 30 pairs, with a 95% interval, and read as unclear below 0.3 or when the interval includes 0. All of them are patterns within one person, not proof of cause. To test one, change that one thing for two weeks and watch the same chart.</p>
         <p class="muted">Check the sources yourself before citing them anywhere.</p>
       </div>
     </div>
@@ -379,15 +395,19 @@ function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=mean(xs),m
 const f1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1);
 
 /* ---------- configuration (editable in Setup, stored as config/main) ---------- */
+/* Item set 2 (December 2026). Every scale has a labelled middle and "Very" ends, which leaves room above and below
+   a typical answer. Attention is a share of the session (0–100%), and output is rated against the session's plan,
+   so doing more than planned can be reported. Each measure carries a version "v" that is stored with every answer. */
 const DEFAULT_CONFIG={
-  version:1, scale:7,
+  version:2, scale:7,
   measures:[
-    {id:'mood',name:'Mood',ask:'How do you feel right now?',low:'Unpleasant',high:'Pleasant',when:['before','after','moment']},
-    {id:'energy',name:'Energy',ask:'How much energy do you have right now?',low:'Drained',high:'Energised',when:['before','after','moment']},
-    {id:'tension',name:'Tension',ask:'How tense do you feel right now?',low:'Calm',high:'Tense',when:['before','after','moment']},
-    {id:'focus',name:'Focus',ask:'How focused were you during this session?',askBefore:'How focused do you expect to be during this session?',askNow:'How focused do you feel right now?',low:'Scattered',high:'Absorbed',when:['after']},
-    {id:'demand',name:'Mental demand',ask:'How mentally demanding was the task?',askBefore:'How mentally demanding do you expect this task to be?',low:'Very low',high:'Very high',when:['before','after']},
-    {id:'progress',name:'Progress made',ask:'How much progress did you make?',askBefore:'How much progress do you expect to make?',low:'None',high:'A lot',when:['before','after']}
+    {id:'mood',v:2,name:'Mood',ask:'Right now, how do you feel?',low:'Very unpleasant',mid:'Neither',high:'Very pleasant',when:['before','after','moment']},
+    {id:'energy',v:2,name:'Energy',ask:'Right now, how tired or energetic do you feel?',low:'Very tired, drained',mid:'Neither',high:'Very energetic',when:['before','after','moment']},
+    {id:'tension',v:2,name:'Tension',ask:'Right now, how calm or tense do you feel?',low:'Very calm',mid:'Neither',high:'Very tense',when:['before','after','moment']},
+    {id:'want',v:1,name:'Wanting to work',ask:'How much do you want to work on this task right now?',low:'Not at all',mid:'Moderately',high:'Extremely',when:['before']},
+    {id:'demand',v:2,name:'Mental demand',ask:'How mentally demanding was this session?',askBefore:'How mentally demanding do you expect this session to be?',low:'Very low',mid:'Moderate',high:'Very high',when:['before','after']},
+    {id:'attn',v:1,type:'pct',name:'Attention on task',ask:'About what share of this session was your attention on the task?',low:'None of it',mid:'About half',high:'All of it',when:['after']},
+    {id:'prod',v:1,name:'Done vs plan',ask:'Compared with what you planned for this session, how much did you get done?',low:'Far less than planned',mid:'About what I planned',high:'Far more than planned',when:['after']}
   ],
   taskTypes:['Reading','Problem set','Writing','Studying','Data analysis','Admin'],
   habits:[
@@ -397,8 +417,19 @@ const DEFAULT_CONFIG={
     {id:'people',name:'Time with someone I care about',perWeek:5}
   ],
   nudgeHours:4, dayStart:8, dayEnd:22,
-  cal:{on:false,calendars:[],target:null,never:[],workStart:9,workEnd:18,eveningEnd:22,maxBlock:120,breakMin:15,minBlock:30,alert:true}
+  cal:{on:false,calendars:[],target:null,never:[],workStart:9,workEnd:18,eveningEnd:22,maxBlock:120,breakMin:15,minBlock:30,alert:true,peak:'auto'}
 };
+const PCT=[0,10,20,30,40,50,60,70,80,90,100];
+// Goal Attainment Scaling, -2..+2 (Kiresuk & Sherman, 1968): 0 is the goal post as set
+const GAS=['Much less than the goal','Somewhat less','Goal met','Somewhat more','Much more than the goal'];
+/* an older saved configuration (item set 1) moves to item set 2: known scales take the new wording and keep their
+   "when"; focus and progress are kept, unasked, as old items so their past answers stay readable but are never pooled
+   with attention and done-vs-plan; scales the viewer added are left as they are */
+function migrateCfg(c){if(!c||(c.version||1)>=2)return null;const o=clone(c),old=Array.isArray(o.measures)?o.measures:[],byId={};old.forEach(m=>{if(m&&m.id)byId[m.id]=m;});
+  const known=DEFAULT_CONFIG.measures.map(d=>Object.assign(clone(d),byId[d.id]&&Array.isArray(byId[d.id].when)&&byId[d.id].when.length?{when:byId[d.id].when}:{}));
+  const custom=old.filter(m=>m&&!DEFAULT_CONFIG.measures.some(d=>d.id===m.id)&&m.id!=='focus'&&m.id!=='progress');
+  const retired=old.filter(m=>m&&(m.id==='focus'||m.id==='progress')).map(m=>Object.assign({},m,{name:(m.name||m.id)+' (old item)',v:1,when:[],retired:true}));
+  o.measures=known.concat(custom,retired);o.version=2;return o;}
 const WHEN=[['before','Before work'],['after','After work'],['moment','Check-in']];
 const PHQ=['Feeling nervous, anxious or on edge','Not being able to stop or control worrying','Little interest or pleasure in doing things','Feeling down, depressed, or hopeless'];
 const PHQ_OPT=['Not at all','Several days','More than half the days','Nearly every day'];
@@ -417,7 +448,7 @@ function enqueue(col,id){const k=col+'/'+id;
   }).then(()=>{if(!Object.keys(pending).length&&status!=='error')setStatus('saved');},e=>{setStatus('error');toast('That change could not be saved. Check your connection and try again.');});}
 function put(col,id,data){const c=clone(data);S[col].set(id,c);schedule();if(db){pending[col+'/'+id]=c;setStatus('saving');enqueue(col,id);}}
 function del(col,id){S[col].delete(id);schedule();if(db){pending[col+'/'+id]=null;setStatus('saving');enqueue(col,id);}}
-function cfg(){const c=S.config.get('main');if(!c)return DEFAULT_CONFIG;
+function cfg(){let c=S.config.get('main');if(!c)return DEFAULT_CONFIG;c=migrateCfg(c)||c;
   return Object.assign({},DEFAULT_CONFIG,c,{
     measures:(Array.isArray(c.measures)?c.measures:DEFAULT_CONFIG.measures).map(m=>{const d=m&&m.ask===undefined?DEFAULT_CONFIG.measures.find(x=>x.id===m.id):null; // older saved scales pick up the default wording
       return d?Object.assign({ask:d.ask},d.askBefore?{askBefore:d.askBefore}:{},d.askNow?{askNow:d.askNow}:{},m):m;}),
@@ -441,7 +472,9 @@ async function init(){
     const m=new Map();snap.docs.forEach(x=>m.set(x.id,x.data()));
     for(const k in pending){if(k.indexOf(c+'/')===0){const id=k.slice(c.length+1);if(pending[k]===null)m.delete(id);else m.set(id,pending[k]);}}
     S[c]=m;got.add(c);
-    if(got.size===COLS.length&&!loaded){loaded=true;clearTimeout(slow);if(status!=='saving')setStatus('saved');setTimeout(()=>{calRefresh();pillStart();},50);}
+    if(got.size===COLS.length&&!loaded){loaded=true;clearTimeout(slow);if(status!=='saving')setStatus('saved');
+      const mc=migrateCfg(S.config.get('main'));if(mc)saveCfg(stripCfg(mc)); // store the item-set-2 configuration once
+      setTimeout(()=>{calRefresh();pillStart();},50);}
     schedule();
   },err=>{clearTimeout(slow);setStatus('error');schedule();});});
 }
@@ -457,7 +490,7 @@ function seedDemo(){
   for(let d=34;d>=0;d--){
     const day=t0-d*DAY,k=dkey(day),sleepH=Math.round((5.5+rnd()*3)*2)/2,habits={};
     c.habits.forEach(h=>{if(rnd()<.6)habits[h.id]=true;});
-    S.days.set(k,{sleepH:sleepH,sleepQ:cl(sleepH-2.5+rnd()*2),habits:habits});
+    S.days.set(k,{sleepH:sleepH,sleepQ:cl(sleepH-2.5+rnd()*2),habits:habits,prod:Math.max(0,Math.min(10,Math.round(2+(sleepH-5.5)*1.2+rnd()*4)))});
     const base=3.1+(sleepH-5.5)*.45+(habits.move?.6:0)+(habits.outside?.3:0);
     const count=d===0?(new Date().getHours()>=3?1:0):Math.floor(rnd()*3.2);
     for(let i=0;i<count;i++){
@@ -466,13 +499,15 @@ function seedDemo(){
       const min=Math.max(10,Math.round(est*bias[type]*(.75+rnd()*.5))),start=day+hour*36e5+Math.floor(rnd()*30)*6e4;
       const late=hour>=19?-.9:0,id='t'+(++n),title=names[type]+(type==='Admin'?'':' '+(1+Math.floor(rnd()*9)));
       S.tasks.set(id,{title:title,course:course,type:type,est:est,due:addDays(k,Math.floor(rnd()*3)),done:d>0,created:start-DAY});
-      const pre={mood:cl(base+.6+rnd()),energy:cl(base+.3+late+rnd()),tension:cl(4.6-base*.3+rnd()*1.5),demand:cl(2.3+bias[type]+rnd()),progress:cl(base+1.3+rnd())};
-      const drain=(type==='Reading'||type==='Writing')?-.9:.3;
+      const pre={mood:cl(base+.2+rnd()),energy:cl(base+late+rnd()),tension:cl(4.6-base*.3+rnd()*1.5),want:cl(base-.3+rnd()*1.5),demand:cl(2.3+bias[type]+rnd())};
+      const drain=(type==='Reading'||type==='Writing')?-.9:.3,goalP=rnd()<.5?Math.round((5+rnd()*5))*10:null;
       S.sessions.set('s'+n,{taskId:id,title:title,course:course,type:type,start:start,end:start+Math.min(min,d===0?100:min)*6e4,min:d===0?Math.min(min,100):min,pre:pre,
-        post:{mood:cl(pre.mood+drain+rnd()-.5),energy:cl(pre.energy-.7+rnd()*.8),tension:cl(pre.tension+rnd()-.5),focus:cl(base+.8+late+rnd()),demand:cl(3+bias[type]+rnd()*1.5),progress:cl(base+.5+rnd())},note:''});
+        post:{mood:cl(pre.mood+drain+rnd()-.5),energy:cl(pre.energy-.7+rnd()*.8),tension:cl(pre.tension+rnd()-.5),demand:cl(3+bias[type]+rnd()*1.5),
+          attn:Math.max(0,Math.min(100,Math.round((35+base*9+late*20+rnd()*25)/10)*10)),prod:cl(4+(1.2-bias[type])*2+late+rnd()*1.5-.75)},
+        iv:{mood:2,energy:2,tension:2,want:1,demand:2,attn:1,prod:1},goal:goalP!=null?'Finish the section':'',goalP:goalP,gas:goalP!=null?Math.max(-2,Math.min(2,Math.round(rnd()*3-1.8+late))):null,note:''});
     }
     if(d>0&&rnd()<.5)S.checkins.set('c'+d,{t:day+(13+Math.floor(rnd()*6))*36e5,vals:{mood:cl(base+.5+rnd()),energy:cl(base+rnd()),tension:cl(3+rnd()*2)},note:''});
-    if(d%7===3)S.weekly.set('w'+d,{t:day+20*36e5,a:[rnd()<.5?1:0,rnd()<.4?1:0,rnd()<.3?1:0,rnd()<.4?1:0]});
+    if(d%14===3)S.weekly.set('w'+d,{t:day+20*36e5,a:[rnd()<.5?1:0,rnd()<.4?1:0,rnd()<.3?1:0,rnd()<.4?1:0]});
   }
   [['Read chapter 7','Statistics','Reading',60,2],['Problem set 5','Research Methods','Problem set',90,3],['Draft literature section','Seminar','Writing',120,5],['Lab 4 analysis','Statistics','Data analysis',75,9]]
     .forEach((r,i)=>S.tasks.set('o'+i,{title:r[0],course:r[1],type:r[2],est:r[3],due:addDays(today(),r[4]),done:false,created:Date.now()}));
@@ -499,17 +534,77 @@ function estimation(sess){const by=new Map();sess.forEach(s=>{if(s.taskId)by.set
   return{n:rows.length,overall:median(rows.map(r=>r.ratio)),byType:Object.keys(g).map(k=>({label:k,v:median(g[k]),n:g[k].length})).sort((a,b)=>b.v-a.v)};}
 function groupTime(sess,key){const g={};sess.forEach(s=>{const k=s[key]||'Unlabelled';g[k]=g[k]||{label:k,v:0,n:0};g[k].v+=s.min||0;g[k].n++;});return Object.values(g).sort((a,b)=>b.v-a.v);}
 const BLOCKS=[['Morning',5,12],['Afternoon',12,17],['Evening',17,22],['Night',22,29]];
-function blockOf(ms){let h=new Date(ms).getHours();if(h<5)h+=24;return BLOCKS.find(b=>h>=b[1]&&h<b[2])[0];}
-function byBlock(sess,id){return BLOCKS.map(b=>{const a=sess.filter(s=>blockOf(s.start)===b[0]).map(s=>{const q=postOf(s);return q?q[id]:null;}).filter(isNum);return{label:b[0],v:mean(a),n:a.length};});}
-function effect(sess,id){const g={};sess.forEach(s=>{const a=s.pre&&s.pre[id],b=s.post&&s.post[id];if(isNum(a)&&isNum(b)){const k=s.type||'Other';(g[k]=g[k]||[]).push(b-a);}});
-  return Object.keys(g).map(k=>({label:k,v:mean(g[k]),n:g[k].length})).sort((a,b)=>a.v-b.v);}
+/* Part of the day in the time zone where an entry was made. Entries keep their zone ("tz") from item set 2 on;
+   older ones are read in the zone chosen in Setup ("tzOld"), or this device's zone, so travel never relabels past work. */
+const HERE=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){return '';}})();
+const hourFmt={};
+function hourIn(ms,tz){if(!tz||tz===HERE)return new Date(ms).getHours();
+  try{const f=hourFmt[tz]||(hourFmt[tz]=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:tz}));return parseInt(f.format(ms),10)%24;}catch(e){return new Date(ms).getHours();}}
+const tzOf=x=>(x&&x.tz)||cfg().tzOld||HERE;
+function blockOf(ms,tz){let h=hourIn(ms,tz);if(h<5)h+=24;return BLOCKS.find(b=>h>=b[1]&&h<b[2])[0];}
+
+/* ---------- best time for hard work: how well your sessions go in each part of the day, against your own average ----------
+   A session's score is the mean of two after-session ratings, each turned into a z-score within its own item:
+   attention on the task (or the old focus item) and how much got done against the plan (or the old progress item).
+   Old and new items are each standardised on their own, so they are never mixed on one raw scale.
+   A part of the day with few sessions leans on a general pattern (alertness and analytic performance tend to peak
+   late in the morning and fall late at night; Schmidt et al., 2007): its score is (n × your mean + 5 × prior) / (n + 5). */
+const PRIOR={Morning:.3,Afternoon:.1,Evening:-.15,Night:-.5},PRIOR_N=5;
+let pmMemo={};
+function peakModel(){const mode=cfg().cal.peak||'auto',tzo=cfg().tzOld||'';
+  if(pmMemo.m===S.sessions&&pmMemo.n===S.sessions.size&&pmMemo.mode===mode&&pmMemo.tzo===tzo)return pmMemo.v;
+  const v=buildPeak(mode);pmMemo={m:S.sessions,n:S.sessions.size,mode:mode,tzo:tzo,v:v};return v;}
+function buildPeak(mode){
+  const sess=Array.from(S.sessions.values()).filter(s=>!s.retro&&s.post&&isNum(s.start));
+  const Z={};['attn','focus','prod','progress'].forEach(id=>{const v=sess.map(s=>s.post[id]).filter(isNum),m=mean(v),d=sd(v);if(v.length>=5&&d)Z[id]=x=>(x-m)/d;});
+  const z=(s,a,b)=>Z[a]&&isNum(s.post[a])?Z[a](s.post[a]):Z[b]&&isNum(s.post[b])?Z[b](s.post[b]):null;
+  const per={};BLOCKS.forEach(b=>{per[b[0]]=[];});let nAll=0;
+  sess.forEach(s=>{const p=[z(s,'attn','focus'),z(s,'prod','progress')].filter(isNum);if(!p.length)return;per[blockOf(s.start,tzOf(s))].push(mean(p));nAll++;});
+  const rows=BLOCKS.map(b=>{const a=per[b[0]],n=a.length,m=n?mean(a):0;
+    const sc=mode==='off'?0:mode!=='auto'?(b[0]===mode?.6:b[0]==='Night'?-.5:0):(n*m+PRIOR_N*PRIOR[b[0]])/(n+PRIOR_N);
+    return{label:b[0],from:b[1],to:b[2],n:n,raw:n?m:null,score:sc};});
+  const by={};rows.forEach(r=>{by[r.label]=r.score;});
+  return{mode:mode,n:nAll,rows:rows,by:by};}
+/* the best and weakest part of the day among those your working hours and evening overflow touch */
+function peakAdvice(pm){const c=cfg().cal,lo=c.workStart,hi=Math.max(c.workEnd,c.eveningEnd);
+  const rows=pm.rows.filter(r=>r.to>lo&&r.from<hi);if(rows.length<2)return null;
+  const s=rows.slice().sort((a,b)=>b.score-a.score),k=s.length;
+  // parts of the day less than 0.2 SD apart are reported together: that small a gap is within noise
+  const bests=s.filter(r=>s[0].score-r.score<.2),worsts=s.filter(r=>r.score-s[k-1].score<.2&&bests.indexOf(r)<0);
+  return{best:s[0],worst:s[k-1],bests:bests,worsts:worsts.length?worsts:[s[k-1]],clear:pm.mode!=='off'&&s[0].score-s[k-1].score>=.2,rows:rows};}
+function partName(r){const c=cfg().cal;return r.label.toLowerCase()+' ('+hh(Math.max(r.from,c.workStart))+'–'+hh(Math.min(r.to,Math.max(c.workEnd,c.eveningEnd)))+')';}
+const partsName=rs=>rs.map(partName).join(' or ');
+/* how much a chunk leans toward your best hours: its challenge first, its length second (positive = best hours, negative = weakest) */
+function loadOf(lvl,min){return((lvl||2)-2)+(min>=120?.5:min>=90?.25:min<=30?-.25:0);}
+/* mean part-of-day score across a slot, sampled every 15 minutes */
+function fitOf(pm,s,e){let t=0,n=0;for(let x=s;x<e;x+=9e5){t+=pm.by[blockOf(x)];n++;}return n?t/n:0;}
+/* Change from before to after a session, allowing for where you started. A raw after-minus-before difference
+   mostly reflects the starting point: high starts tend to fall and low starts to rise (regression to the mean;
+   Barnett, van der Pols & Dobson, 2005). So the after-rating is predicted from the before-rating across all your
+   sessions, and each kind of work is shown as how far its after-ratings sit above or below that prediction.
+   Needs 10 paired sessions overall and 5 of a kind. */
+function residuals(sess,id){const xs=[],ys=[],rows=[];sess.forEach(s=>{if(s.retro)return;const a=s.pre&&s.pre[id],b=s.post&&s.post[id];if(isNum(a)&&isNum(b)){xs.push(a);ys.push(b);rows.push(s);}});
+  if(xs.length<10)return null;const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;for(let i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}
+  const b=sxx?sxy/sxx:0,a=my-b*mx;return{n:xs.length,raw:my-mx,rows:rows.map((s,i)=>({s:s,r:ys[i]-(a+b*xs[i])}))};}
+function effect(sess,id){const R=residuals(sess,id);if(!R)return[];const g={};R.rows.forEach(o=>{const k=o.s.type||'Other';(g[k]=g[k]||[]).push(o.r);});
+  return Object.keys(g).filter(k=>g[k].length>=5).map(k=>({label:k,v:mean(g[k]),n:g[k].length})).sort((a,b)=>a.v-b.v);}
+/* 95% confidence interval of a correlation, through Fisher's z */
+function rCI(r,n){if(r==null||n<4)return null;const z=Math.atanh(Math.max(-.9999,Math.min(.9999,r))),se=1/Math.sqrt(n-3);return[Math.tanh(z-1.96*se),Math.tanh(z+1.96*se)];}
+/* A correlation is shown from 30 pairs, with its 95% interval. Below |r| = .3, or when the interval crosses 0, it reads as unclear. */
+const R_MIN=30;
+function rRead(a){if(a.r==null)return 'needs '+Math.max(0,R_MIN-a.n)+' more';const ci=a.ci;if(Math.abs(a.r)<.3||!ci||(ci[0]<0&&ci[1]>0))return 'unclear';return a.r>0?'goes with higher':'goes with lower';}
 function assoc(days,sess){
-  const defs=[['Hours slept','focus that day',d=>d.day.sleepH,d=>d.m.focus],['Hours slept','mood that day',d=>d.day.sleepH,d=>d.m.mood],
-    ['Sleep quality','energy that day',d=>d.day.sleepQ,d=>d.m.energy],['Minutes worked','mood that day',d=>d.n?d.min:null,d=>d.m.mood]];
+  const defs=[['Hours slept','attention on task that day',d=>d.day.sleepH,d=>d.m.attn],['Hours slept','mood that day',d=>d.day.sleepH,d=>d.m.mood],
+    ['Sleep quality','energy that day',d=>d.day.sleepQ,d=>d.m.energy],['Minutes worked','mood that day',d=>d.n?d.min:null,d=>d.m.mood],
+    ['Minutes worked','day productivity (0–10)',d=>d.n?d.min:null,d=>d.day.prod],['Hours slept','day productivity (0–10)',d=>d.day.sleepH,d=>d.day.prod]];
+  const fin=o=>{o.r=o.n>=R_MIN?pearson(o.xs,o.ys):null;o.ci=o.r!=null?rCI(o.r,o.n):null;delete o.xs;delete o.ys;return o;};
   const out=defs.map(p=>{const xs=[],ys=[];days.forEach(d=>{const x=p[2](d),y=p[3](d);if(isNum(x)&&isNum(y)){xs.push(x);ys.push(y);}});
-    return{a:p[0],b:p[1],unit:'days',n:xs.length,r:xs.length>=10?pearson(xs,ys):null};});
-  const xs=[],ys=[];sess.forEach(s=>{const x=s.pre&&s.pre.energy,y=s.post&&s.post.focus;if(isNum(x)&&isNum(y)){xs.push(x);ys.push(y);}});
-  out.push({a:'Energy before a session',b:'focus during it',unit:'sessions',n:xs.length,r:xs.length>=10?pearson(xs,ys):null});return out;}
+    return fin({a:p[0],b:p[1],unit:'days',n:xs.length,xs:xs,ys:ys});});
+  const pair=(a,b,gx,gy)=>{const xs=[],ys=[];sess.forEach(s=>{if(s.retro)return;const x=gx(s),y=gy(s);if(isNum(x)&&isNum(y)){xs.push(x);ys.push(y);}});return fin({a:a,b:b,unit:'sessions',n:xs.length,xs:xs,ys:ys});};
+  out.push(pair('Energy before a session','attention on task during it',s=>s.pre&&s.pre.energy,s=>s.post&&s.post.attn));
+  out.push(pair('Wanting to work before a session','done vs plan after it',s=>s.pre&&s.pre.want,s=>s.post&&s.post.prod));
+  out.push(pair('Attention on task','done vs plan',s=>s.post&&s.post.attn,s=>s.post&&s.post.prod));
+  return out;}
 function habitStats(days){return cfg().habits.map(h=>{const on=[],off=[];let done=0;
   days.forEach(d=>{const did=!!(d.day.habits&&d.day.habits[h.id]);if(did)done++;const m=d.m.mood;if(isNum(m))(did?on:off).push(m);});
   return{h:h,done:done,rate:days.length?done/days.length:0,on:mean(on),off:mean(off),nOn:on.length,nOff:off.length};});}
@@ -602,6 +697,10 @@ function taskRow(t,id,logged,withEdit){
     '<div class="row">'+(withEdit?'<button type="button" class="btn sm ghost" data-act="task-edit">Edit</button>':'')+
     (t.done?'':'<button type="button" class="btn sm" data-act="start">Start</button>')+'</div></div>';
 }
+/* the day item (after the HPQ's 0–10 rating; Kessler et al., 2003): best answered once the workday is over */
+function dayProdHtml(k,word){const v=(S.days.get(k)||{}).prod;
+  return '<label class="field" style="margin-top:10px">Compared with a typical workday for you, how productive was '+word+'?<select data-chg="dayProd" data-k="'+k+'"><option value="">Not rated</option>'+
+    Array.from({length:11},(_,i)=>'<option value="'+i+'"'+(v===i?' selected':'')+'>'+i+(i===0?' · least productive day':i===5?' · a typical day':i===10?' · most productive day':'')+'</option>').join('')+'</select></label>';}
 function renderToday(){
   const c=cfg(),a=active(),now=Date.now(),tk=today();
   $('#banner').innerHTML=demo?'<div class="note">These are example entries so you can see how the log works. Your own log can\'t be reached in this view, so nothing you enter here is saved.</div>':'';
@@ -614,11 +713,11 @@ function renderToday(){
   // prompts
   let last=0;ratings().forEach(r=>{if(r.t>last)last=r.t;});
   const h=new Date().getHours(),dueC=h>=c.dayStart&&h<c.dayEnd&&(now-last)>c.nudgeHours*36e5;
-  const ws=weeklySorted(),lw=ws.length?ws[ws.length-1].t:0,dueW=(now-lw)>7*DAY;
+  const ws=weeklySorted(),lw=ws.length?ws[ws.length-1].t:0,dueW=(now-lw)>14*DAY; // the PHQ-4 asks about the last 2 weeks, so it is due every 14 days
   $('#prompts').innerHTML=
     '<div class="panel"><div class="head"><h3 class="'+(dueC?'due':'')+'">Check-in</h3><span class="muted small">'+(last?'last rating '+ago(last):'no ratings yet')+'</span></div>'+
     '<p class="small muted">Rate how you feel right now. Ten seconds.</p><div><button type="button" class="btn'+(dueC?' pri':'')+'" data-act="checkin">Check in now</button></div></div>'+
-    '<div class="panel"><div class="head"><h3 class="'+(dueW?'due':'')+'">Weekly screen</h3><span class="muted small">'+(lw?'last done '+ago(lw):'not done yet')+'</span></div>'+
+    '<div class="panel"><div class="head"><h3 class="'+(dueW?'due':'')+'">Two-week screen</h3><span class="muted small">'+(lw?'last done '+ago(lw):'not done yet')+'</span></div>'+
     '<p class="small muted">Four questions about the past two weeks.</p><div><button type="button" class="btn'+(dueW?' pri':'')+'" data-act="weekly">Answer four questions</button></div></div>'+
     '<div class="panel"><div class="head"><h3>4-day check-up</h3></div><p class="small muted">What is outside your usual range, and what to try.</p><div><button type="button" class="btn" data-act="checkup">Run check-up</button></div></div>';
   // habits + sleep
@@ -628,7 +727,8 @@ function renderToday(){
       '<p class="empty">No habits yet. Add some in Setup.</p>')+
     '<div class="grid2"><label class="field">Hours slept last night<input id="sleepH" type="number" inputmode="decimal" min="0" max="16" step="0.5" data-chg="sleepH" value="'+(isNum(day.sleepH)?day.sleepH:'')+'"></label>'+
     '<label class="field">Sleep quality<select id="sleepQ" data-chg="sleepQ"><option value="">Not rated</option>'+
-      Array.from({length:c.scale},(_,i)=>'<option value="'+(i+1)+'"'+(day.sleepQ===i+1?' selected':'')+'>'+(i+1)+(i===0?' · very poor':i===c.scale-1?' · very good':'')+'</option>').join('')+'</select></label></div></div>';
+      Array.from({length:c.scale},(_,i)=>'<option value="'+(i+1)+'"'+(day.sleepQ===i+1?' selected':'')+'>'+(i+1)+(i===0?' · very poor':i===c.scale-1?' · very good':'')+'</option>').join('')+'</select></label></div>'+
+    dayProdHtml(tk,'today')+(()=>{const y=addDays(tk,-1),yd=S.days.get(y)||{};let n=0;S.sessions.forEach(s=>{if(dkey(s.start)===y)n++;});return n&&!isNum(yd.prod)?dayProdHtml(y,'yesterday'):'';})()+'</div>';
   // tasks due in the next 7 days (overdue included)
   const logged=loggedByTask(),end=addDays(tk,6);
   const list=Array.from(S.tasks.entries()).filter(e=>!e[1].done&&(!e[1].due||e[1].due<=end)).sort((x,y)=>(x[1].due||'9999').localeCompare(y[1].due||'9999'));
@@ -638,8 +738,8 @@ function renderToday(){
   // recent entries
   const ents=[];S.sessions.forEach((s,id)=>ents.push({t:s.start,id:id,col:'sessions',s:s}));S.checkins.forEach((x,id)=>ents.push({t:x.t,id:id,col:'checkins',x:x}));
   ents.sort((x,y)=>y.t-x.t);
-  const names={};c.measures.forEach(m=>{names[m.id]=m.name;});
-  const vals=o=>Object.keys(o||{}).map(k=>esc(names[k]||k)+' '+o[k]).join(' · ');
+  const names={},pctM={};c.measures.forEach(m=>{names[m.id]=m.name;if(m.type==='pct')pctM[m.id]=1;});
+  const vals=o=>Object.keys(o||{}).map(k=>esc(names[k]||k)+' '+o[k]+(pctM[k]?'%':'')).join(' · ');
   $('#recent').innerHTML=ents.length?'<div class="panel"><h2>Recent entries</h2><div class="list">'+ents.slice(0,8).map(e=>{
     const d=labelDay(dkey(e.t))+' '+hm(e.t);
     return '<div class="task" data-id="'+esc(e.id)+'" data-col="'+e.col+'"><span></span><div>'+(e.s?
@@ -651,7 +751,7 @@ function renderToday(){
 /* ---------- Plan ---------- */
 function renderPlan(){
   const el=$('#plan-list');if(!ready()){$('#bank').innerHTML='';el.innerHTML='<div class="panel">'+loadingHtml()+'</div>';return;}
-  $('#bank').innerHTML=bankHtml();
+  $('#bank').innerHTML=bankHtml()+peakHtml(false);
   const tk=today(),we=addDays(tk,6),me=addDays(tk,29),logged=loggedByTask();
   const list=Array.from(S.tasks.entries()).filter(e=>{const t=e[1];
     if(planFilter==='done')return t.done;if(t.done)return false;
@@ -682,26 +782,41 @@ function taskSheet(id){
 let sheetCtx=null;
 function openSheet(html,ctx){sheetCtx=ctx;$('#sheet-body').innerHTML=html;$('#sheet').hidden=false;const h=$('#sheet-body h2');if(h)h.focus();}
 function closeSheet(){$('#sheet').hidden=true;$('#sheet-body').innerHTML='';sheetCtx=null;}
-function rateHtml(when){const c=cfg();const ms=Array.isArray(when)?when:c.measures.filter(m=>(m.when||[]).indexOf(when)>=0);
-  return ms.map(m=>'<fieldset class="rate" data-m="'+esc(m.id)+'"><legend>'+esc(Array.isArray(when)?m.name:(when==='before'&&m.askBefore)||(when==='moment'&&m.askNow)||m.ask||m.name)+'</legend><div class="pts">'+
-    Array.from({length:c.scale},(_,i)=>'<button type="button" class="pt" data-act="pt" data-v="'+(i+1)+'" aria-pressed="false">'+(i+1)+'</button>').join('')+
-    '</div><div class="anc"><span>'+esc(m.low||'')+'</span><span>'+esc(m.high||'')+'</span></div></fieldset>').join('');}
+/* one fieldset per scale: 1..scale, or 0–100% in steps of 10 for a share; anchors at both ends and, when set, the middle */
+function ptsHtml(m,sc){const pct=m.type==='pct',vals=pct?PCT:Array.from({length:sc},(_,i)=>i+1);
+  return '<div class="pts'+(pct?' pct':'')+'">'+vals.map(v=>'<button type="button" class="pt" data-act="pt" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div>'+
+    '<div class="anc'+(m.mid?' three':'')+'"><span>'+esc((pct?'0% · ':'')+(m.low||''))+'</span>'+(m.mid?'<span>'+esc(m.mid)+'</span>':'')+'<span>'+esc((pct?'100% · ':'')+(m.high||''))+'</span></div>';}
+function rateHtml(when){const c=cfg();const ms=Array.isArray(when)?when:c.measures.filter(m=>!m.retired&&(m.when||[]).indexOf(when)>=0);
+  return ms.map(m=>'<fieldset class="rate" data-m="'+esc(m.id)+'"><legend>'+esc(Array.isArray(when)?m.name:(when==='before'&&m.askBefore)||(when==='moment'&&m.askNow)||m.ask||m.name)+'</legend>'+ptsHtml(m,c.scale)+'</fieldset>').join('');}
+/* the version of each answered item, stored with the answers so later wording changes never mix silently */
+function ivOf(){const o={},c=cfg();for(const a of arguments)Object.keys(a||{}).forEach(id=>{const m=c.measures.find(x=>x.id===id);o[id]=m&&m.v||1;});return o;}
 function readRates(){const o={};document.querySelectorAll('#sheet-body .rate:not(.crate)').forEach(f=>{const b=f.querySelector('.pt[aria-pressed="true"]');if(b)o[f.dataset.m]=Number(b.dataset.v);});return o;}
 function beforeSheet(task){
   if(active()){retroSheet(task);toast('A session is already running, so this logs past work instead.');return;}
-  const ci=task.taskId?chunkFor(task.taskId):null;
+  const ci=task.taskId?chunkFor(task.taskId):null,pa=peakAdvice(peakModel()),now=blockOf(Date.now());
+  const hint=!ci||!pa||!pa.clear?'':ci.lvl===3&&pa.worsts.some(q=>q.label===now)?'This chunk is marked hard, and the '+now.toLowerCase()+' is usually your weakest time for focused work. If an easier chunk is waiting, it may suit now better.':
+    ci.lvl===1&&pa.bests.some(q=>q.label===now)?'This chunk is marked easy, and the '+now.toLowerCase()+' is usually your best time for hard work. If a hard chunk is waiting, now is a good time for it.':'';
   openSheet('<h2 tabindex="-1">Before you start</h2><p class="muted">'+esc(task.title)+'</p>'+
-    (ci?'<p class="small">'+[ci.n>1?'Chunk '+ci.idx+' of '+ci.n:'',ci.left>0?fmtMin(ci.left)+' planned':'planned time already used',ci.goal?'goal post: '+esc(ci.goal):''].filter(Boolean).join(' · ')+'</p>':'<p class="small muted">No planned length, so the clock counts time passed.</p>')+
+    (ci?'<p class="small">'+[ci.n>1?'Chunk '+ci.idx+' of '+ci.n:'',ci.left>0?fmtMin(ci.left)+' planned':'planned time already used',ci.lvl!==2?LVL[ci.lvl].toLowerCase():'',ci.goal?'goal post: '+esc(ci.goal):''].filter(Boolean).join(' · ')+'</p>':'<p class="small muted">No planned length, so the clock counts time passed.</p>')+
+    (hint?'<p class="tip">'+esc(hint)+'</p>':'')+
     rateHtml('before')+
+    (ci&&ci.goal?'<fieldset class="rate crate" data-m="goalP"><legend>How likely are you to reach this chunk\'s goal post?</legend><div class="pts pct">'+
+      PCT.map(v=>'<button type="button" class="pt" data-act="pt" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('')+'</div><div class="anc"><span>0% · no chance</span><span>100% · certain</span></div></fieldset>':'')+
     '<div class="row"><button type="button" class="btn pri" data-act="begin">Start timer</button><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn ghost" data-act="retro-here">I already did this: log it</button></div>'+
     '<p class="muted small">Tap a number for each. Leave one blank if you can\'t say.</p>',{kind:'before',task:task,chunk:ci});
 }
 function afterSheet(early){
   const a=active();if(!a)return;const end=a.pausedAt||Date.now();let min=Math.max(1,Math.round(elapsedMs(a,end)/6e4));
   if(early)min=Math.max(1,Math.min(min,a.planMin>0?a.planMin:cfg().cal.maxBlock));
+  const t=a.taskId?S.tasks.get(a.taskId):null,c=cfg();
+  // About one session in five repeats one feeling item at the end. The two answers, minutes apart, show how consistently the scale is used.
+  const pool=c.measures.filter(m=>!m.retired&&['mood','energy','tension'].indexOf(m.id)>=0&&(m.when||[]).indexOf('after')>=0),rep=pool.length&&Math.random()<.2?pool[Math.floor(Math.random()*pool.length)]:null;
   openSheet('<h2 tabindex="-1">Session done</h2><p class="muted">'+esc(a.title)+'</p>'+
     '<label class="field">'+(early?'Minutes you actually worked (the clock kept running)':'Minutes worked (edit if you forgot to stop the clock)')+'<input id="f-min" type="number" inputmode="numeric" min="1" value="'+min+'"></label>'+
     chunkAfterHtml(a)+rateHtml('after')+
+    '<div class="grid2"><label class="field">Output you can count (optional)<input id="f-out" type="number" inputmode="decimal" min="0" step="any"></label>'+
+    '<label class="field">Counted in<input id="f-unit" value="'+esc((t&&t.outUnit)||'')+'" placeholder="pages, problems, words…" autocomplete="off"></label></div>'+
+    (rep?'<fieldset class="rate crate" data-m="rep" data-id="'+esc(rep.id)+'"><legend>'+esc(rep.ask||rep.name)+'</legend>'+ptsHtml(rep,c.scale)+'<p class="muted small">Asked a second time on purpose, now and then, to check how steadily the scale is used. Answer as you feel now.</p></fieldset>':'')+
     '<label class="field">Note (optional)<textarea id="f-note" rows="2" placeholder="What helped or got in the way?"></textarea></label>'+
     (a.taskId?'<label class="row"><input type="checkbox" id="f-done"> The whole task is finished</label>':'')+
     '<div class="row"><button type="button" class="btn pri" data-act="save-session">Save session</button><button type="button" class="btn" data-act="close">Keep working</button><button type="button" class="btn ghost" data-act="discard">Discard</button></div>',{kind:'after',end:end});
@@ -712,21 +827,22 @@ function chunkAfterHtml(a){const t=a.taskId?S.tasks.get(a.taskId):null;if(!t||!a
   const c=ch[k],multi=ch.length>1;if(!multi&&!c.goal)return '';const nx=ch[k+1]&&!ch[k+1].done?ch[k+1]:null;
   return '<div class="bank" id="c-box" data-min="'+c.min+'"><p><b>'+(multi?'Chunk '+(k+1)+' of '+ch.length:'This task')+'</b> · '+fmtMin(c.min)+' planned'+(c.goal?' · goal post: '+esc(c.goal):'')+'</p>'+
     (multi?'<fieldset class="rate crate" data-m="c-fin"><legend>Is this chunk finished?</legend><div class="pts words"><button type="button" class="pt" data-act="pt" data-v="yes" aria-pressed="true">Yes, move on</button><button type="button" class="pt" data-act="pt" data-v="no" aria-pressed="false">No, I will continue it</button></div></fieldset>':'')+
-    (c.goal?'<fieldset class="rate crate" data-m="c-pct" id="c-pctf"><legend>How much of the goal post did you reach?</legend><div class="pts">'+[0,25,50,75,100].map(v=>'<button type="button" class="pt" data-act="pt" data-v="'+v+'" aria-pressed="false">'+v+'%</button>').join('')+'</div></fieldset>':'')+
+    (c.goal?'<fieldset class="rate crate" data-m="c-gas" id="c-pctf"><legend>Against the goal post, how did this session go?</legend><div class="pts words">'+GAS.map((g,i)=>'<button type="button" class="pt" data-act="pt" data-v="'+(i-2)+'" aria-pressed="false">'+esc(g)+'</button>').join('')+'</div></fieldset>':'')+
     '<div id="c-extra-box" hidden><label class="field">'+(nx?'Extra minutes for chunk '+(k+2)+' (now '+fmtMin(nx.min)+')':'Minutes for a new chunk to finish it')+'<input id="c-extra" type="number" inputmode="numeric" min="0" step="15"></label>'+
     (c.goal?'<label class="row"><input type="checkbox" id="c-carry" checked> Carry the unfinished goal post into '+(nx?'chunk '+(k+2):'it')+'</label>':'')+
     '<p class="muted small">'+(nx?'Only the next chunk changes; the ones after it keep their length.':'One chunk is added after this one.')+' Set 0 to keep the plan as it is.</p></div></div>';}
 function selVal(m){const b=document.querySelector('#sheet-body .crate[data-m="'+m+'"] .pt[aria-pressed="true"]');return b?b.dataset.v:null;}
-function chunkBoxSync(){const box=$('#c-box');if(!box)return;const fin=selVal('c-fin'),pv=selVal('c-pct'),pf=$('#c-pctf');if(pf)pf.hidden=fin==='no';
-  const show=fin!=='no'&&pv!=null&&Number(pv)<100,ex=$('#c-extra-box'),inp=$('#c-extra');ex.hidden=!show;
-  if(show&&(!inp.value||inp.dataset.auto)){inp.value=Math.max(15,Math.round((100-Number(pv))/100*Number(box.dataset.min)/15)*15);inp.dataset.auto='1';}}
+/* a goal post not met offers extra time for the next chunk: a quarter of this chunk for "somewhat less", half for "much less" */
+function chunkBoxSync(){const box=$('#c-box');if(!box)return;const fin=selVal('c-fin'),gv=selVal('c-gas'),pf=$('#c-pctf');if(pf)pf.hidden=fin==='no';
+  const show=fin!=='no'&&gv!=null&&Number(gv)<0,ex=$('#c-extra-box'),inp=$('#c-extra');ex.hidden=!show;
+  if(show&&(!inp.value||inp.dataset.auto)){inp.value=Math.max(15,Math.round((Number(gv)===-1?.25:.5)*Number(box.dataset.min)/15)*15);inp.dataset.auto='1';}}
 function checkinSheet(){
   openSheet('<h2 tabindex="-1">How are you right now?</h2>'+rateHtml('moment')+
     '<label class="field">Note (optional)<textarea id="f-note" rows="2"></textarea></label>'+
     '<div class="row"><button type="button" class="btn pri" data-act="save-checkin">Save check-in</button><button type="button" class="btn" data-act="close">Cancel</button></div>',{kind:'checkin'});
 }
 function weeklySheet(){
-  openSheet('<h2 tabindex="-1">Weekly screen</h2><p class="muted">Over the last 2 weeks, how often have you been bothered by the following?</p>'+
+  openSheet('<h2 tabindex="-1">Two-week screen</h2><p class="muted">Over the last 2 weeks, how often have you been bothered by the following?</p>'+
     PHQ.map((q,i)=>'<fieldset class="rate" data-m="q'+i+'"><legend>'+esc(q)+'</legend><div class="pts words">'+
       PHQ_OPT.map((o,v)=>'<button type="button" class="pt" data-act="pt" data-v="'+v+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div></fieldset>').join('')+
     '<p class="small" id="f-err" role="alert" style="color:var(--bad)"></p>'+
@@ -735,7 +851,7 @@ function weeklySheet(){
 
 /* ---------- logging work after the fact ---------- */
 function retroSheet(task){
-  const c=cfg(),t=today(),ms=c.measures.filter(m=>(m.when||[]).some(w=>w==='before'||w==='after'));
+  const c=cfg(),t=today(),ms=c.measures.filter(m=>!m.retired&&(m.when||[]).indexOf('after')>=0);
   openSheet('<h2 tabindex="-1">Log work you already did</h2><p class="muted">'+esc(task.title)+'</p>'+
     '<div class="grid2"><label class="field">Day<input id="r-day" type="date" value="'+t+'" max="'+t+'"></label>'+
     '<label class="field">From<input id="r-from" type="time"></label><label class="field">To<input id="r-to" type="time" value="'+hm(Date.now())+'"></label></div>'+
@@ -814,28 +930,43 @@ function subtract(wins,busy){const out=[],b=busy.slice().sort((x,y)=>x[0]-y[0]);
 function wins(kind,fromKey,toKey){const c=cfg().cal,a=kind==='eve'?c.workEnd:c.workStart,b=kind==='pref'?c.workEnd:c.eveningEnd,out=[],now=Math.ceil(Date.now()/9e5)*9e5;
   let k=fromKey,g=0;while(k<=toKey&&g++<70){const s=Math.max(at(k,a),now),e=at(k,b);if(e>s)out.push([s,e]);k=addDays(k,1);}return out;}
 function freeMin(kind,fromKey,toKey,busy){const mb=cfg().cal.minBlock*6e4;return subtract(wins(kind,fromKey,toKey),busy).filter(f=>f[1]-f[0]>=mb).reduce((a,f)=>a+(f[1]-f[0])/6e4,0);}
-/* each chunk goes whole into the earliest gap: working hours first, then working hours plus evening */
-function slotFor(len,from,endKey,occ){const c=cfg().cal;
-  for(const kind of ['pref','all'])for(const g of subtract(wins(kind,today(),endKey),occ)){const s=Math.ceil(Math.max(g[0],from)/3e5)*3e5,e=s+len*6e4;if(e<=g[1])return{s:s,e:e,eve:e>at(dkey(s),c.workEnd)};}
+/* each chunk goes whole into one gap: working hours first, the evening only when those are full.
+   A medium chunk of ordinary length takes the earliest gap. A hard or long chunk (load > 0) leans toward the part of the day
+   where your sessions go best, an easy or short one (load < 0) toward the weakest, so the best hours stay free for hard work.
+   Each candidate start, every 30 minutes, scores load × part-of-day score − 0.4 per day of delay, so a better hour never
+   pushes work more than a day or so later, and never past the due date. */
+function slotFor(len,from,endKey,occ,load){const c=cfg().cal,pm=load?peakModel():null,dur=len*6e4;
+  for(const kind of ['pref','all']){let best=null;
+    for(const g of subtract(wins(kind,today(),endKey),occ))
+      for(let s=Math.ceil(Math.max(g[0],from)/3e5)*3e5;s+dur<=g[1];s+=18e5){const e=s+dur,eve=e>at(dkey(s),c.workEnd);
+        if(!pm)return{s:s,e:e,eve:eve,blk:blockOf(s)};
+        const sc=load*fitOf(pm,s,e)-.4*(s-from)/DAY;
+        if(!best||sc>best.sc+1e-9)best={s:s,e:e,eve:eve,blk:blockOf(s),sc:sc};}
+    if(best)return best;}
   return null;}
 function planChunks(pieces,due,excl){const c=cfg().cal,end=due&&due>=today()?due:addDays(today(),6),occ=busyList(excl);let from=Date.now();
-  return{end:end,rows:pieces.map(p=>{const sl=slotFor(p.min,from,end,occ);if(sl){occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;}return{p:p,slot:sl};})};}
-async function gcCreate(summary,b,remind,free){const c=cfg().cal,input={summary:summary,startTime:iso(b.s),endTime:iso(b.e),description:'Planned by Self-Study Log',useDefaultReminders:false};
+  return{end:end,rows:pieces.map(p=>{const sl=slotFor(p.min,from,end,occ,p.load||0);if(sl){occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;}return{p:p,slot:sl};})};}
+// The first line stays "Planned by Self-Study Log": other tools (the vault's calendar sync) use it to recognise these blocks.
+const MARK='Planned by Self-Study Log';
+function chunkDesc(x){if(!x)return MARK;const L=[MARK];if(x.goal)L.push('Goal post: '+x.goal);L.push('Challenge: '+LVL[x.lvl||2].toLowerCase());
+  if(x.note&&x.note.trim())L.push('',x.note.trim());return L.join('\n');}
+async function gcCreate(summary,b,remind,free,desc){const c=cfg().cal,input={summary:summary,startTime:iso(b.s),endTime:iso(b.e),description:desc||MARK,useDefaultReminders:false};
   if(remind!=null)input.overrideReminders=[{method:'popup',minutes:remind}];if(free)input.availability='AVAILABILITY_FREE';
   if(TZ)input.timeZone=TZ;if(c.target&&c.target.id)input.calendarId=c.target.id;
   const q=await gcCall('create_event',input),ev=q&&q.id?q:(q&&q.event)||{};if(!ev.id)throw{code:'upstream_error'};
   return{id:ev.id,cal:(c.target&&c.target.id)||'',s:b.s,e:b.e,c:Date.now()};}
 async function gcUpdate(b,fields){const input=Object.assign({eventId:b.id},fields);if(b.cal)input.calendarId=b.cal;if(TZ&&fields.startTime)input.timeZone=TZ;return gcCall('update_event',input);}
 /* ---------- chunks ---------- */
-const newChunk=m=>({id:'c'+uid(),min:m,goal:'',done:false,ev:null});
+const LVL=['','Easy','Medium','Hard']; // challenge of a chunk: 1 easy, 2 medium (default), 3 hard
+const newChunk=m=>({id:'c'+uid(),min:m,goal:'',note:'',lvl:2,done:false,ev:null});
 const sumMin=ch=>ch.reduce((a,x)=>a+(x.min||0),0);
 const hrs=m=>String(Math.round(m/60*100)/100);
 const chunkTitle=(pre,title,i,n)=>pre+title+(n>1?' ('+i+'/'+n+')':'');
 /* a task without chunks is one chunk as long as its estimate */
-function getChunks(t){if(Array.isArray(t.chunks)&&t.chunks.length)return clone(t.chunks);return t.est>0?[{id:'c0',min:t.est,goal:'',done:false,ev:null}]:[];}
+function getChunks(t){if(Array.isArray(t.chunks)&&t.chunks.length)return clone(t.chunks);return t.est>0?[{id:'c0',min:t.est,goal:'',note:'',lvl:2,done:false,ev:null}]:[];}
 function spentOn(tid,cid){let m=0;S.sessions.forEach(x=>{if(x.taskId===tid&&(x.chunkId||'c0')===cid)m+=x.min||0;});return m;}
 function chunkFor(tid){const t=S.tasks.get(tid);if(!t)return null;const ch=getChunks(t),i=ch.findIndex(x=>!x.done);if(i<0)return null;const c=ch[i];
-  return{id:c.id,idx:i+1,n:ch.length,goal:c.goal||'',min:c.min,left:Math.round(c.min-spentOn(tid,c.id))};}
+  return{id:c.id,idx:i+1,n:ch.length,goal:c.goal||'',lvl:c.lvl||2,note:c.note||'',min:c.min,left:Math.round(c.min-spentOn(tid,c.id))};}
 function phOf(t){return(t.blocks||[]).filter(b=>!b.x).concat((t.chunks||[]).filter(x=>x.ev&&!x.done).map(x=>x.ev));}
 function calLocal(id,cal,s,e,free){const x=CAL.events.find(v=>v.id===id);if(x){x.s=s;x.e=e;x.free=free;}else CAL.events.push({id:id,cal:cal||'',s:s,e:e,free:free});}
 /* log -> calendar: one placeholder per open chunk; placeholders of removed chunks and old-style blocks are freed */
@@ -845,7 +976,7 @@ async function applyChunkPlan(tid,rows,dropped){
   const rel=(dropped||[]).concat((t.blocks||[]).filter(b=>!b.x&&b.e>now)),relOk={};
   for(const b of rel){try{await gcUpdate(b,{summary:'✖ '+t.title,availability:'AVAILABILITY_FREE'});relOk[b.id]=1;calLocal(b.id,b.cal,b.s,b.e,true);}catch(e){fail=e||{};break;}}
   for(const r of rows){if(fail)break;const x=chunks.find(y=>y.id===r.p.id);if(!x)continue;const title=chunkTitle('⏱ ',t.title,chunks.indexOf(x)+1,n);
-    try{if(r.slot){if(x.ev&&x.ev.e>now){await gcUpdate(x.ev,{startTime:iso(r.slot.s),endTime:iso(r.slot.e),summary:title});x.ev=Object.assign({},x.ev,{s:r.slot.s,e:r.slot.e,c:Date.now()});}else x.ev=await gcCreate(title,r.slot,10);calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,false);placed++;}
+    try{if(r.slot){if(x.ev&&x.ev.e>now){await gcUpdate(x.ev,{startTime:iso(r.slot.s),endTime:iso(r.slot.e),summary:title,description:chunkDesc(x)});x.ev=Object.assign({},x.ev,{s:r.slot.s,e:r.slot.e,c:Date.now()});}else x.ev=await gcCreate(title,r.slot,10,false,chunkDesc(x));calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,false);placed++;}
       else{miss++;if(x.ev&&x.ev.e>now){await gcUpdate(x.ev,{summary:'✖ '+t.title,availability:'AVAILABILITY_FREE'});calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,true);x.ev=null;}}}
     catch(e){fail=e||{};}}
   t=S.tasks.get(tid);if(t)put('tasks',tid,Object.assign({},t,{chunks:chunks,blocks:(t.blocks||[]).map(b=>relOk[b.id]?Object.assign({},b,{x:true}):b)}));
@@ -857,8 +988,8 @@ async function applyChunkPlan(tid,rows,dropped){
 async function placeMissing(tid){const t=S.tasks.get(tid);if(!t||t.done||!t.useCal||!cfg().cal.on||!calAvail())return;if(!CAL.at)await calRefresh(true);if(!CAL.at)return;
   const c=cfg().cal,chunks=getChunks(t),n=chunks.length,end=t.due&&t.due>=today()?t.due:addDays(today(),6),occ=busyList(),now=Date.now();let from=now,ch=false;
   for(const x of chunks){if(x.done)continue;if(x.ev&&x.ev.e>now){from=Math.max(from,x.ev.e+c.breakMin*6e4);continue;}
-    const len=Math.round(x.min-spentOn(tid,x.id));if(len<5)continue;const sl=slotFor(len,from,end,occ)||slotFor(len,from,addDays(end,14),occ);if(!sl)continue;
-    try{x.ev=await gcCreate(chunkTitle('⏱ ',t.title,chunks.indexOf(x)+1,n),sl,10);calLocal(x.ev.id,x.ev.cal,sl.s,sl.e,false);occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;ch=true;}catch(e){break;}}
+    const len=Math.round(x.min-spentOn(tid,x.id));if(len<5)continue;const ld=loadOf(x.lvl,len),sl=slotFor(len,from,end,occ,ld)||slotFor(len,from,addDays(end,14),occ,ld);if(!sl)continue;
+    try{x.ev=await gcCreate(chunkTitle('⏱ ',t.title,chunks.indexOf(x)+1,n),sl,10,false,chunkDesc(x));calLocal(x.ev.id,x.ev.cal,sl.s,sl.e,false);occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;ch=true;}catch(e){break;}}
   if(ch){const cur=S.tasks.get(tid);if(cur)put('tasks',tid,Object.assign({},cur,{chunks:chunks}));}}
 /* keeps every placeholder clear of the running session and of each other; a placeholder also grows when its chunk gets extra time */
 async function reflow(firstTid){
@@ -873,7 +1004,7 @@ async function reflow(firstTid){
       t.chunks.forEach((x,i)=>{if(x.done)return;if(!x.ev||!mov[x.ev.id]){if(x.ev)from=Math.max(from,x.ev.e+gap);return;}
         const len=Math.max(15,Math.round(x.min-spentOn(tid,x.id))),s=x.ev.s,e=s+len*6e4,base=chunkTitle('',t.title,i+1,n);
         if(s>=from&&!occ.some(o=>o[0]<e&&o[1]>s)){occ.push([s,e]);from=e+gap;if(e!==x.ev.e)jobs.push({tid:tid,cid:x.id,ev:x.ev,slot:{s:s,e:e},base:base});return;}
-        const sl=slotFor(len,from,end,occ)||slotFor(len,from,addDays(end,14),occ);
+        const ld=loadOf(x.lvl,len),sl=slotFor(len,from,end,occ,ld)||slotFor(len,from,addDays(end,14),occ,ld);
         jobs.push({tid:tid,cid:x.id,ev:x.ev,slot:sl,base:base});if(sl){occ.push([sl.s,sl.e]);from=sl.e+gap;}});});
   if(!jobs.length)return;
   const res={};let moved=0,freed=0,fail=null;
@@ -900,7 +1031,7 @@ async function calOnStart(st){
   const len=a.planMin!=null?Math.max(15,a.planMin):60,e=st+len*6e4,sum=chunkTitle('▶ ',a.title,a.chunkIdx,a.chunkN);
   const t=a.taskId?S.tasks.get(a.taskId):null,chunks=t?getChunks(t):[],ch=chunks.find(x=>x.id===a.chunkId);let ev=null;
   try{if(ch&&ch.ev&&ch.ev.e>Date.now()){await gcUpdate(ch.ev,{startTime:iso(st),endTime:iso(e),summary:sum});ev=Object.assign({},ch.ev,{s:st,e:e,c:Date.now()});}
-    else ev=await gcCreate(sum,{s:st,e:e},null);}
+    else ev=await gcCreate(sum,{s:st,e:e},null,false,ch?chunkDesc(ch):MARK);}
   catch(err){toast(calMsg(err&&err.code)+' This session is not on your calendar.');return;}
   calLocal(ev.id,ev.cal,ev.s,ev.e,false);
   if(ch&&ch.ev){ch.ev=null;const cur=S.tasks.get(a.taskId);if(cur)put('tasks',a.taskId,Object.assign({},cur,{chunks:chunks}));}
@@ -951,10 +1082,12 @@ function chunkEd(){const el=$('#f-chunks');if(!el||!sheetCtx||sheetCtx.kind!=='t
   est.readOnly=multi;if(multi)est.value=hrs(sumMin(ch));
   let h='<div class="head"><h3>Chunks</h3><span class="row"><span class="muted small">Split evenly into</span>'+[2,3,4].map(n=>'<button type="button" class="btn sm" data-act="ch-split" data-v="'+n+'">'+n+'</button>').join('')+'<button type="button" class="btn sm" data-act="ch-add">Add chunk</button></span></div>';
   if(!ch.length)h+='<p class="muted small">Enter the total time first. The task is one piece by default; split it to work in chunks, each with its own goal post.</p>';
-  else h+='<div class="chunks">'+ch.map((x,i)=>x.done?'<div class="chk"><span class="mono small">'+(i+1)+'</span><span class="done">'+fmtMin(x.min)+' · done'+(isNum(x.pct)?' · goal post '+x.pct+'%':'')+(x.goal?' · '+esc(x.goal):'')+'</span></div>':
+  else h+='<div class="chunks">'+ch.map((x,i)=>x.done?'<div class="chk"><span class="mono small">'+(i+1)+'</span><span class="done">'+fmtMin(x.min)+' · done'+(isNum(x.gas)?' · '+esc(GAS[x.gas+2].toLowerCase()):isNum(x.pct)?' · goal post '+x.pct+'%':'')+(x.goal?' · '+esc(x.goal):'')+'</span></div>':
       '<div class="chk" data-i="'+i+'"><span class="mono small">'+(i+1)+'</span><input class="in" type="number" inputmode="decimal" min="0.25" step="0.25" data-ch="min" value="'+hrs(x.min)+'" aria-label="Hours for chunk '+(i+1)+'"'+(multi?'':' disabled title="Follows the total time"')+'><input class="in" data-ch="goal" value="'+esc(x.goal||'')+'" placeholder="Goal post (optional)" aria-label="Goal post for chunk '+(i+1)+'">'+
-      (multi?'<button type="button" class="btn sm ghost" data-act="ch-del" aria-label="Remove chunk '+(i+1)+'">✕</button>':'<span></span>')+'</div>').join('')+'</div>'+
-    '<p class="muted small" id="ch-sum">'+chSum()+'</p>';
+      (multi?'<button type="button" class="btn sm ghost" data-act="ch-del" aria-label="Remove chunk '+(i+1)+'">✕</button>':'<span></span>')+
+      '<select class="in" data-ch="lvl" aria-label="How challenging chunk '+(i+1)+' is">'+[1,2,3].map(v=>'<option value="'+v+'"'+((x.lvl||2)===v?' selected':'')+'>'+LVL[v]+'</option>').join('')+'</select>'+
+      '<textarea class="in" rows="1" data-ch="note" placeholder="Description for the calendar event (optional)" aria-label="Description of chunk '+(i+1)+'">'+esc(x.note||'')+'</textarea></div>').join('')+'</div>'+
+    '<p class="muted small" id="ch-sum">'+chSum()+'</p><p class="tip">Easy, Medium or Hard sets the time of day: hard and long chunks go to the hours where your attention is best, easy ones to your weaker hours. The description is copied into the calendar event.</p>';
   el.innerHTML=h;}
 function chSum(){const ch=sheetCtx.chunks;return ch.length>1?ch.length+' chunks, '+fmtMin(sumMin(ch))+' in total. Hours per chunk; the total follows them.':'One piece of '+fmtMin(sumMin(ch))+'.';}
 function estInput(){if(!sheetCtx||sheetCtx.kind!=='task')return;const ch=sheetCtx.chunks;if(ch.length>1)return;const m=Math.round((parseFloat($('#f-est').value)||0)*60);
@@ -973,24 +1106,45 @@ function bankBox(){
   if(old){(old.blocks||[]).forEach(b=>{if(!b.x)excl[b.id]=1;});(old.chunks||[]).forEach(x=>{if(x.ev)excl[x.ev.id]=1;});}
   const wk=addDays(t,6),soon=due&&due>=t&&due<=wk,bEnd=soon?due:wk,busy=busyList(excl),pf=freeMin('pref',t,bEnd,busy),ef=freeMin('eve',t,bEnd,busy),bLim=at(addDays(bEnd,1),0);
   let h='<p><b>Time bank</b> '+(soon?'until the due date, '+esc(labelDay(due)):'for the next 7 days')+': <span class="mono">'+fmtMin(pf)+'</span> free between '+hh(c.workStart)+' and '+hh(c.workEnd)+', plus <span class="mono">'+fmtMin(ef)+'</span> in the evening.</p>';
-  const ch=sheetCtx.chunks,n=ch.length,run=active(),pieces=ch.map((x,i)=>({id:x.id,i:i,min:x.done||(run&&run.taskId===sheetCtx.id&&run.chunkId===x.id)?0:Math.max(0,Math.round(x.min-(sheetCtx.id?spentOn(sheetCtx.id,x.id):0)))})).filter(p=>p.min>=5);
+  const ch=sheetCtx.chunks,n=ch.length,run=active(),pieces=ch.map((x,i)=>({id:x.id,i:i,lvl:x.lvl||2,min:x.done||(run&&run.taskId===sheetCtx.id&&run.chunkId===x.id)?0:Math.max(0,Math.round(x.min-(sheetCtx.id?spentOn(sheetCtx.id,x.id):0)))})).filter(p=>p.min>=5);
+  pieces.forEach(p=>{p.load=loadOf(p.lvl,p.min);});
+  const pa=peakAdvice(peakModel()),why=r=>{if(!r.slot||!pa||!pa.clear||!r.p.load)return '';return r.p.load>0&&pa.bests.some(q=>q.label===r.slot.blk)?' · your best hours':r.p.load<0&&pa.worsts.some(q=>q.label===r.slot.blk)?' · lighter hours':'';};
   if(pieces.length){const q=planChunks(pieces,due,excl),need=pieces.reduce((a,p)=>a+p.min,0),miss=q.rows.filter(r=>!r.slot).length,eve=q.rows.some(r=>r.slot&&r.slot.eve);sheetCtx.plan=q;
     h+='<p>'+(sheetCtx.id&&loggedByTask().get(sheetCtx.id)?'Still to do: ':'This task needs ')+'<span class="mono">'+fmtMin(need)+'</span>'+(pieces.length>1?' in '+pieces.length+' chunks':'')+'. '+
       (miss?'<span class="pill bad">does not fit</span> '+miss+' of them '+(miss===1?'has':'have')+' no free stretch long enough before the due date. Shorter chunks fit more easily.':
        eve?'<span class="pill warn">runs late</span> Some of it runs into the evening.':'That leaves <span class="mono">'+fmtMin(Math.max(0,pf-q.rows.reduce((a2,r)=>a2+(r.slot&&r.slot.s<bLim?(Math.min(r.slot.e,bLim)-r.slot.s)/6e4:0),0)))+'</span> free in working hours '+(soon?'before the due date':'this week')+'.')+'</p>'+
-      '<ul class="blocks">'+q.rows.map(r=>'<li>'+(n>1?'Chunk '+(r.p.i+1)+' · ':'')+fmtMin(r.p.min)+' → '+(r.slot?esc(new Date(r.slot.s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))+' '+hm(r.slot.s)+'–'+hm(r.slot.e)+(r.slot.eve?' · evening':''):'no free slot')+'</li>').join('')+'</ul>'+
+      '<ul class="blocks">'+q.rows.map(r=>'<li>'+(n>1?'Chunk '+(r.p.i+1)+' · ':'')+fmtMin(r.p.min)+(r.p.lvl!==2?' · '+LVL[r.p.lvl].toLowerCase():'')+' → '+(r.slot?esc(new Date(r.slot.s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))+' '+hm(r.slot.s)+'–'+hm(r.slot.e)+(r.slot.eve?' · evening':'')+why(r):'no free slot')+'</li>').join('')+'</ul>'+
+      (pa&&pa.clear&&pieces.some(p=>p.load)?'<p class="tip">Hard and long chunks lean toward the '+esc(partsName(pa.bests))+', easy and short ones toward the '+esc(partsName(pa.worsts))+', without moving work more than about a day later. The Plan tab shows why.</p>':'')+
       '<label class="row"><input type="checkbox" id="f-plan"'+((keepTick===null?(old?!!old.useCal:true):keepTick)?' checked':'')+'> Keep placeholders for this task on my calendar</label>'+
       '<p class="muted small">Placeholders only hold time. When you start a session it takes its placeholder\'s spot, and later placeholders move so nothing overlaps.</p>';
   }else if(n&&ch.every(x=>x.done))h+='<p class="muted">Every chunk is done, so there is nothing left to place.</p>';
   el.innerHTML=h;
 }
+/* tells the viewer when hard and easy work go best, and why placement does what it does; detail adds energy by part of the day */
+function peakHtml(detail){const pm=peakModel(),pa=peakAdvice(pm),c=cfg();if(!pa)return '';
+  let h='<div class="panel"><div class="head"><h3>When to do hard and easy work</h3>'+(detail?'':'<span class="muted small">used to place chunks</span>')+'</div>';
+  if(pm.mode==='off')h+='<p class="small">Placing by time of day is turned off in Setup, so every chunk takes the earliest free slot.</p>';
+  else if(!pa.clear)h+='<p class="small">No part of your working day stands out yet'+(pm.n?' ('+pm.n+' rated session'+(pm.n===1?'':'s')+')':'')+', so chunks take the earliest free slot.</p>';
+  else h+='<p><b>Hard and long work:</b> '+esc(partsName(pa.bests))+'. <b>Easy and short work:</b> '+esc(partsName(pa.worsts))+'.</p>'+(pa.bests.length>1?'<p class="muted small">'+esc(pa.bests.map(r=>r.label).join(' and '))+' are within 0.2 of each other, which is too close to call, so either suits hard work.</p>':'');
+  h+=divbars(pa.rows.map(r=>({label:r.label,v:r.score,n:r.n})),1,'SD');
+  h+='<p class="muted small" style="max-width:68ch">'+(pm.mode==='auto'?
+      'How well sessions go in each part of the day: attention on the task and how much got done against the plan, each against your own average (0 is your average; right of the line is better). n is how many of your sessions each bar rests on. With few sessions a bar leans on the general pattern that most people are sharpest in the late morning and weakest late at night, and your own data takes over as it grows.':
+      pm.mode==='off'?'':'Set by hand in Setup under Calendar and working hours. Choose “Learned from my data” to let your sessions decide.')+
+    ' When a chunk is placed, Hard and long chunks lean toward the best part, Easy and short ones toward the weakest, and Medium ones take the earliest free slot.</p>';
+  if(detail){
+    const en=BLOCKS.map(b=>{const a=[];S.sessions.forEach(s=>{if(!s.retro&&s.pre&&isNum(s.pre.energy)&&blockOf(s.start,tzOf(s))===b[0])a.push(s.pre.energy);});
+      S.checkins.forEach(x=>{if(x.vals&&isNum(x.vals.energy)&&blockOf(x.t,tzOf(x))===b[0])a.push(x.vals.energy);});return{label:b[0],v:mean(a),n:a.length};}).filter(x=>x.n);
+    if(en.length)h+='<p class="muted small" style="margin-top:6px">Energy when you sit down to work or check in, by part of the day (1–'+c.scale+').</p>'+hbars(en,f1,c.scale,'ratings');
+    h+='<p class="muted small" style="max-width:68ch">One exception to “hard work at your best hours”: open-ended idea work, like brainstorming, can go better at your weaker hours, when attention is looser (Wieth &amp; Zacks, 2011). Mark that kind of chunk Easy and see how it goes.</p>';}
+  return h+'</div>';}
 function numField(label,key,val,min,max){return '<label class="field">'+label+'<input type="number" min="'+min+'" max="'+max+'" data-chg="'+key+'" value="'+val+'"></label>';}
 function setCalHtml(){
   if(!calAvail())return '<p class="empty">Calendar sync is not available in this view.</p>';
   const c=cfg().cal,tg=(c.target&&c.target.id)||'';
   let h='<div class="row"><span class="pill'+(c.on?'':' warn')+'">'+(c.on?'connected':'not connected')+'</span>'+(c.on?'<button type="button" class="btn sm" data-act="cal-off">Turn off</button>':'<button type="button" class="btn sm pri" data-act="cal-connect">Connect Google Calendar</button>')+'</div>'+
     '<div class="grid2" style="margin-top:10px">'+numField('Working hours start (hour of day)','cal-ws',c.workStart,0,23)+numField('Working hours end','cal-we',c.workEnd,1,24)+numField('Evening overflow ends','cal-ee',c.eveningEnd,1,24)+numField('Ask “still working?” after (minutes, unplanned sessions)','cal-mb',c.maxBlock,15,480)+numField('Gap between placeholders (minutes)','cal-br',c.breakMin,0,120)+'</div>'+
-    '<label class="row" style="margin-top:10px"><input type="checkbox" data-chg="cal-alert"'+(c.alert!==false?' checked':'')+'> Calendar alert when a session\'s planned time is up</label>';
+    '<label class="row" style="margin-top:10px"><input type="checkbox" data-chg="cal-alert"'+(c.alert!==false?' checked':'')+'> Calendar alert when a session\'s planned time is up</label>'+
+    '<label class="field" style="margin-top:10px;max-width:24rem">Where hard and long chunks go<select data-chg="cal-peak">'+[['auto','Learned from my data'],['Morning','Mornings'],['Afternoon','Afternoons'],['Evening','Evenings'],['off','Earliest free slot, always']].map(o=>'<option value="'+o[0]+'"'+((c.peak||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
   if(CAL.list)h+='<div style="margin-top:10px">'+CAL.list.map(x=>'<div class="calrow"><label class="row"><input type="checkbox" data-chg="cal-busy" value="'+esc(x.id)+'"'+(c.calendars.some(y=>y.id===x.id)?' checked':'')+'> '+esc(x.name)+'</label><label class="row muted"><input type="radio" name="cal-target" data-chg="cal-target" value="'+esc(x.id)+'"'+(tg===x.id?' checked':'')+'> new blocks go here</label></div>').join('')+'</div><p class="muted small">Ticked calendars count as busy time.</p>';
   else h+='<p class="small muted" style="margin-top:10px">Busy time is read from: '+(c.calendars.length?esc(c.calendars.map(x=>x.name||'a calendar').join(', ')):'your main calendar')+'. New blocks go to: '+esc((c.target&&c.target.name)||'your main calendar')+'.</p>'+(c.on?'<div><button type="button" class="btn sm" data-act="cal-list">Choose calendars</button></div>':'');
   return h;
@@ -999,8 +1153,8 @@ function setCalHtml(){
 /* ---------- Insights ---------- */
 function hbars(rows,fmt,max,note){max=max||Math.max.apply(null,rows.map(r=>r.v).concat([0]))||1;
   return rows.map(r=>'<div class="hb" title="'+esc(r.label)+': '+esc(fmt(r.v))+', '+r.n+' '+(note||'entries')+'"><span class="l">'+esc(r.label)+'</span><span class="tr"><i style="width:'+Math.max(0,Math.min(100,r.v/max*100)).toFixed(1)+'%"></i></span><span class="v">'+esc(fmt(r.v))+'</span><span class="n">n='+r.n+'</span></div>').join('');}
-function divbars(rows,lim){return rows.map(r=>{const w=Math.min(50,Math.abs(r.v)/lim*50).toFixed(1);
-  return '<div class="hb" title="'+esc(r.label)+': '+(r.v>0?'+':'')+f1(r.v)+' points across '+r.n+' sessions"><span class="l">'+esc(r.label)+'</span><span class="tr div"><i class="'+(r.v<0?'neg':'')+'" style="'+(r.v<0?'left:auto;right:50%':'left:50%')+';width:'+w+'%"></i></span><span class="v">'+(r.v>0?'+':'')+f1(r.v)+'</span><span class="n">n='+r.n+'</span></div>';}).join('');}
+function divbars(rows,lim,unit){return rows.map(r=>{const w=Math.min(50,Math.abs(r.v)/lim*50).toFixed(1);
+  return '<div class="hb" title="'+esc(r.label)+': '+(r.v>0?'+':'')+f1(r.v)+' '+(unit||'points')+' across '+r.n+' sessions"><span class="l">'+esc(r.label)+'</span><span class="tr div"><i class="'+(r.v<0?'neg':'')+'" style="'+(r.v<0?'left:auto;right:50%':'left:50%')+';width:'+w+'%"></i></span><span class="v">'+(r.v>0?'+':'')+f1(r.v)+'</span><span class="n">n='+r.n+'</span></div>';}).join('');}
 function xLabels(days,l,w,y){const n=days.length,step=Math.max(1,Math.ceil(n/(chartW()<480?4:6)));let g='';
   for(let i=n-1;i>=0;i-=step)g+='<text x="'+(l+i*w+w/2).toFixed(1)+'" y="'+y+'" text-anchor="middle" class="ax">'+esc(labelDay(days[i].k))+'</text>';return g;}
 function chartW(){const w=$('#insights').clientWidth-34;return Math.max(300,Math.min(640,w||640));}
@@ -1010,11 +1164,11 @@ function svgBars(days){const W=chartW(),H=170,l=38,r=26,t=10,b=24,pw=W-l-r,ph=H-
   days.forEach((d,i)=>{if(!d.min)return;const h=Math.max(2,(d.min/top)*ph),x=l+i*w+(w-bw)/2,y=t+ph-h,rr=Math.min(3,bw/2,h);
     g+='<path class="bar" d="M'+x.toFixed(1)+','+(t+ph)+'V'+(y+rr).toFixed(1)+'Q'+x.toFixed(1)+','+y.toFixed(1)+' '+(x+rr).toFixed(1)+','+y.toFixed(1)+'H'+(x+bw-rr).toFixed(1)+'Q'+(x+bw).toFixed(1)+','+y.toFixed(1)+' '+(x+bw).toFixed(1)+','+(y+rr).toFixed(1)+'V'+(t+ph)+'Z"><title>'+esc(labelDay(d.k))+': '+fmtMin(d.min)+' in '+d.n+' session'+(d.n===1?'':'s')+'</title></path>';});
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Time worked per day">'+g+xLabels(days,l,w,H-6)+'</svg>';}
-function svgTrend(days,id,name){const sc=cfg().scale,W=chartW(),H=190,l=38,r=58,t=12,b=24,pw=W-l-r,ph=H-t-b,n=days.length,w=pw/n;
-  const Y=v=>t+ph-((v-1)/(sc-1))*ph,X=i=>l+i*w+w/2;
+function svgTrend(days,id,name,lo,hi){if(lo==null)lo=1;if(hi==null)hi=cfg().scale;const W=chartW(),H=190,l=38,r=58,t=12,b=24,pw=W-l-r,ph=H-t-b,n=days.length,w=pw/n;
+  const Y=v=>t+ph-((v-lo)/(hi-lo))*ph,X=i=>l+i*w+w/2;
   const vals=days.map(d=>isNum(d.m[id])?d.m[id]:null),have=vals.filter(v=>v!=null);if(!have.length)return null;
   const avg=mean(have);let g='';
-  [1,(sc+1)/2,sc].forEach(v=>{g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="grid"/><text x="'+(l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="ax">'+v+'</text>';});
+  [lo,(lo+hi)/2,hi].forEach(v=>{g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="grid"/><text x="'+(l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="ax">'+v+'</text>';});
   g+='<line class="base" x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(avg).toFixed(1)+'" y2="'+Y(avg).toFixed(1)+'"/><text x="'+(W-r+6)+'" y="'+(Y(avg)+4).toFixed(1)+'" class="ax">avg '+f1(avg)+'</text>';
   let path='',last=null;
   vals.forEach((_,i)=>{const win=vals.slice(Math.max(0,i-6),i+1).filter(v=>v!=null);if(win.length<2)return;const m=mean(win);path+=(path?'L':'M')+X(i).toFixed(1)+','+Y(m).toFixed(1);last={i:i,m:m};});
@@ -1052,9 +1206,15 @@ function heatHtml(){
 }
 
 /* ---------- 4-day check-up: the last 4 days against the 28 days before, in units of your own variation ---------- */
-const DIR={mood:-1,energy:-1,focus:-1,progress:-1,tension:1,demand:1}; // which direction is the worrying one
+const DIR={mood:-1,energy:-1,want:-1,attn:-1,prod:-1,focus:-1,progress:-1,tension:1,demand:1}; // which direction is the worrying one
 function expGap(sess,id){const a=[],b=[];sess.forEach(x=>{const u=x.pre&&x.pre[id],v=x.post&&x.post[id];if(!x.retro&&isNum(u)&&isNum(v)){a.push(u);b.push(v);}});return{n:a.length,exp:mean(a),act:mean(b)};}
-function goalStats(sess){const v=sess.map(x=>x.goalPct).filter(isNum);return{n:v.length,avg:mean(v),full:v.filter(x=>x>=100).length};}
+/* goal posts: attainment on the −2..+2 scale, and how well the chance you gave beforehand matched what happened.
+   The Brier score is the mean squared gap between the chance (0–1) and the outcome (met = 1, not met = 0):
+   0 is perfect, 0.25 is what always saying 50% earns (Brier, 1950). Old percentage answers stay separate. */
+function goalStats(sess){const g=sess.filter(x=>isNum(x.gas)),old=sess.map(x=>x.goalPct).filter(isNum),fc=g.filter(x=>isNum(x.goalP));
+  return{n:g.length,avg:mean(g.map(x=>x.gas)),met:g.filter(x=>x.gas>=0).length,
+    nF:fc.length,said:mean(fc.map(x=>x.goalP)),hit:fc.length?fc.filter(x=>x.gas>=0).length/fc.length*100:null,brier:fc.length?mean(fc.map(x=>Math.pow(x.goalP/100-(x.gas>=0?1:0),2))):null,
+    nOld:old.length,oldAvg:mean(old),oldFull:old.filter(x=>x>=100).length};}
 function checkup(){
   const t=today(),first=firstKey(),c=cfg();if(!first)return null;
   const clip=a=>a.filter(d=>d.k>=first),rec=clip(buildDays(addDays(t,-3),t)),base=clip(buildDays(addDays(t,-31),addDays(t,-4))),rows=[];
@@ -1062,7 +1222,8 @@ function checkup(){
     const o={key:key,label:label,fmt:fmt,dir:dir,nR:r.length,nB:b.length,rec:mean(r),base:mean(b),sd:null,z:null,flag:''};
     if(r.length>=2&&b.length>=7){o.sd=Math.max(sd(b)||0,floor);o.z=(o.rec-o.base)/o.sd;o.flag=o.z<=-1?'low':o.z>=1?'high':'';}
     rows.push(o);};
-  c.measures.forEach(m=>add(m.id,m.name,d=>d.m[m.id],f1,.4,DIR[m.id]||0));
+  c.measures.filter(m=>!m.retired).forEach(m=>add(m.id,m.name,d=>d.m[m.id],m.type==='pct'?v=>Math.round(v)+'%':f1,m.type==='pct'?5:.4,DIR[m.id]||0));
+  add('dayprod','Day productivity (0–10)',d=>d.day.prod,f1,.5,-1);
   add('sleep','Hours slept',d=>d.day.sleepH,v=>f1(v)+' h',.5,-1);
   add('work','Work per day',d=>d.min,fmtMin,20,0);
   if(c.habits.length)add('habits','Habits done per day',d=>{const h=d.day.habits||{};return c.habits.filter(x=>h[x.id]).length;},f1,.5,-1);
@@ -1073,18 +1234,18 @@ function advice(ck){
   const bad=k=>{const r=by[k];return!!(r&&r.flag&&((r.flag==='low'&&r.dir<0)||(r.flag==='high'&&r.dir>0)));};
   const from=addDays(t,-59)<first?first:addDays(t,-59),long=buildDays(from,t),f0=dparse(from),sess=Array.from(S.sessions.values()).filter(x=>x.start>=f0);
   const as=assoc(long,sess),hs=habitStats(long).filter(x=>x.nOn>=5&&x.nOff>=5).sort((a,b)=>(b.on-b.off)-(a.on-a.off)),sl=by.sleep;
-  if(bad('sleep')||((bad('energy')||bad('focus'))&&sl&&sl.rec!=null&&sl.base!=null&&sl.rec<sl.base-.3))
-    A.push({h:'Sleep',t:'You averaged '+f1(sl.rec)+' h over the last 4 nights against your usual '+f1(sl.base)+' h.'+(as[0].r!=null&&as[0].r>=.3?' In your own data, more sleep goes with higher focus the next day (r = '+as[0].r.toFixed(2)+', '+as[0].n+' days).':'')+' Hold one fixed bedtime for the next three nights before changing anything else.'});
+  if(bad('sleep')||((bad('energy')||bad('attn'))&&sl&&sl.rec!=null&&sl.base!=null&&sl.rec<sl.base-.3))
+    A.push({h:'Sleep',t:'You averaged '+f1(sl.rec)+' h over the last 4 nights against your usual '+f1(sl.base)+' h.'+(rRead(as[0])==='goes with higher'?' In your own data, more sleep goes with more attention on the task that day (r = '+as[0].r.toFixed(2)+', 95% interval '+as[0].ci[0].toFixed(2)+' to '+as[0].ci[1].toFixed(2)+', '+as[0].n+' days).':'')+' Hold one fixed bedtime for the next three nights before changing anything else.'});
   if(bad('mood')){const b=hs[0];
     if(b&&b.on-b.off>=.4){const did=ck.rec.filter(d=>d.day.habits&&d.day.habits[b.h.id]).length;
       A.push({h:'Mood',t:'Your mood is below your usual. The habit most tied to your better days is “'+esc(b.h.name)+'”: mood averages '+f1(b.on)+' on days with it and '+f1(b.off)+' without. You did it on '+did+' of the last '+ck.rec.length+' days.'});}
     else A.push({h:'Mood',t:'Your mood is below your usual and no habit stands out in your data yet. Physical activity, daylight and time with other people have the most consistent research support, so keep those three going while the data builds.'});
-    if(by.mood.z<=-1.5)A.push({h:'Wellbeing',w:1,t:'This is a large drop for you. Do the weekly screen today, and if low mood lasts two weeks, talk with your doctor or campus counselling.'});}
-  if(bad('energy')||bad('focus')){const tb=byBlock(sess,'focus').filter(x=>x.n>=3).sort((a,b)=>b.v-a.v);
-    if(tb.length>=2&&tb[0].v-tb[tb.length-1].v>=.3)A.push({h:'Energy',t:'Put the hardest task in the '+tb[0].label.toLowerCase()+': your focus averages '+f1(tb[0].v)+' then, against '+f1(tb[tb.length-1].v)+' in the '+tb[tb.length-1].label.toLowerCase()+'.'});}
-  if(bad('tension')){const et=effect(sess,'tension').filter(x=>x.n>=3).sort((a,b)=>b.v-a.v)[0],w=by.work;
-    A.push({h:'Tension',t:(et&&et.v>=.4?esc(et.label)+' sessions raise your tension the most (+'+f1(et.v)+' on average, n='+et.n+'). Split them into shorter blocks and open each one with a small, concrete first step. ':'')+(w&&w.flag==='high'?'You also worked '+fmtMin(w.rec)+' a day against your usual '+fmtMin(w.base)+'. ':'')+'A few minutes of slow breathing or a short walk between blocks reduces tension in controlled studies, and your after-session ratings will show whether it works for you.'});}
-  const ov=estimation(sess).byType.filter(x=>x.n>=3&&x.v>=1.15).slice(0,2);
+    if(by.mood.z<=-1.5)A.push({h:'Wellbeing',w:1,t:'This is a large drop for you. Do the two-week screen today, and if low mood lasts two weeks, talk with your doctor or campus counselling.'});}
+  if(bad('energy')||bad('attn')||bad('prod')){const pa=peakAdvice(peakModel());
+    if(pa&&pa.clear&&pa.best.n>=5)A.push({h:'Energy',t:'Put the hardest chunk in the '+esc(partsName(pa.bests))+', where your sessions go best, and keep easy work for the '+esc(partsName(pa.worsts))+'. Marking chunks Hard or Easy lets the calendar placement do this for you.'});}
+  if(bad('tension')){const et=effect(sess,'tension').sort((a,b)=>b.v-a.v)[0],w=by.work;
+    A.push({h:'Tension',t:(et&&et.v>=.4?esc(et.label)+' sessions leave your tension the highest, '+f1(et.v)+' above what your starting tension predicts (n='+et.n+'). Split them into shorter blocks and open each one with a small, concrete first step. ':'')+(w&&w.flag==='high'?'You also worked '+fmtMin(w.rec)+' a day against your usual '+fmtMin(w.base)+'. ':'')+'A few minutes of slow breathing or a short walk between blocks reduces tension in controlled studies, and your after-session ratings will show whether it works for you.'});}
+  const ov=estimation(sess).byType.filter(x=>x.n>=5&&x.v>=1.15).slice(0,2);
   if(ov.length)A.push({h:'Time estimates',t:'Multiply '+ov.map(x=>esc(x.label)+' estimates by '+x.v.toFixed(1)+' (median of '+x.n+' finished tasks)').join(', and ')+'. Estimating from how long similar tasks took beats estimating from the plan.'});
   const dg=expGap(sess,'demand');
   if(dg.n>=5&&dg.act-dg.exp>=.5)A.push({h:'Expectations',t:'Work turns out more demanding than you predict ('+f1(dg.act)+' against '+f1(dg.exp)+' expected, n='+dg.n+'). Leave slack after demanding blocks instead of booking them back to back.'});
@@ -1113,36 +1274,47 @@ function renderInsights(){
   let from=range==='all'?first:addDays(t,-(Number(range)-1));if(from<first)from=first;if(from<addDays(t,-364))from=addDays(t,-364);
   const days=buildDays(from,t),f0=dparse(from),sess=Array.from(S.sessions.values()).filter(s=>s.start>=f0);
   $('#rg-note').textContent=labelDay(from)+' to '+labelDay(t)+' · '+days.length+' day'+(days.length===1?'':'s')+' · recalculated each time you open this tab';
-  const est=estimation(sess),types=groupTime(sess,'type'),courses=groupTime(sess,'course'),tod=byBlock(sess,'focus'),todE=byBlock(sess,'energy');
-  const effM=effect(sess,'mood'),effE=effect(sess,'energy'),hab=habitStats(days),ass=assoc(days,sess),bl=baseline();
+  const est=estimation(sess),types=groupTime(sess,'type'),courses=groupTime(sess,'course');
+  const effM=effect(sess,'mood'),effE=effect(sess,'energy'),rawM=residuals(sess,'mood'),rawE=residuals(sess,'energy'),hab=habitStats(days),ass=assoc(days,sess),bl=baseline();
   const total=sess.reduce((s,x)=>s+(x.min||0),0);
-  const fAll=sess.map(s=>{const q=postOf(s);return q&&q.focus;}).filter(isNum),mAll=[];ratings().forEach(r=>{if(r.t>=f0&&isNum(r.vals.mood))mAll.push(r.vals.mood);});
+  // attention share × length = focused minutes; only sessions answered with the attention item count
+  const aS=sess.filter(s=>{const q=postOf(s);return q&&isNum(q.attn);}),aAll=aS.map(s=>postOf(s).attn),focMin=aS.reduce((t,s)=>t+postOf(s).attn/100*(s.min||0),0),aMin=aS.reduce((t,s)=>t+(s.min||0),0);
+  const mAll=[];ratings().forEach(r=>{if(r.t>=f0&&isNum(r.vals.mood))mAll.push(r.vals.mood);});
+  const pa=peakAdvice(peakModel());
 
-  // findings: plain statements, each with the count it rests on
+  // findings: plain statements, each with the count it rests on; group comparisons need 5 sessions in a group
   const F=[];
   if(bl.ready&&bl.z<=-1)F.push({w:1,t:'Your mood over the last 7 days ('+f1(bl.recent)+') is below your own 4-week baseline ('+f1(bl.base)+'). See the wellbeing section below.'});
-  const over=est.byType.find(x=>x.n>=3&&x.v>=1.15);
+  const over=est.byType.find(x=>x.n>=5&&x.v>=1.15);
   if(over)F.push({t:esc(over.label)+' tasks take '+over.v.toFixed(1)+'× the time you plan for them (median of '+over.n+' finished tasks). Pad those estimates.'});
-  else if(est.n>=3)F.push({t:'Finished tasks take '+est.overall.toFixed(1)+'× your estimate overall ('+est.n+' tasks).'});
+  else if(est.n>=5)F.push({t:'Finished tasks take '+est.overall.toFixed(1)+'× your estimate overall ('+est.n+' tasks).'});
   if(types.length>1&&total>0)F.push({t:esc(types[0].label)+' takes the most time: '+fmtMin(types[0].v)+' across '+types[0].n+' sessions, '+Math.round(types[0].v/total*100)+'% of what you tracked.'});
-  const tb=tod.filter(x=>x.n>=3).sort((a,b)=>b.v-a.v);
-  if(tb.length>=2&&tb[0].v-tb[tb.length-1].v>=.5)F.push({t:'Focus is highest in the '+tb[0].label.toLowerCase()+' ('+f1(tb[0].v)+', n='+tb[0].n+') and lowest in the '+tb[tb.length-1].label.toLowerCase()+' ('+f1(tb[tb.length-1].v)+', n='+tb[tb.length-1].n+').'});
-  const dr=effM.find(x=>x.n>=3&&x.v<=-.4);if(dr)F.push({t:esc(dr.label)+' sessions leave your mood '+f1(-dr.v)+' points lower than when you started (n='+dr.n+').'});
-  const up=effM.slice().reverse().find(x=>x.n>=3&&x.v>=.4);if(up)F.push({t:esc(up.label)+' sessions lift your mood by '+f1(up.v)+' points (n='+up.n+').'});
-  ass.forEach(a=>{if(a.r!=null&&Math.abs(a.r)>=.3&&a.a==='Hours slept'&&a.b==='focus that day')F.push({t:'More sleep goes with '+(a.r>0?'higher':'lower')+' focus the next day (r = '+a.r.toFixed(2)+', '+a.n+' days).'});});
+  if(pa&&pa.clear&&peakModel().mode==='auto'&&pa.best.n>=5&&pa.worst.n>=5)F.push({t:'Your sessions go best in the '+esc(partsName(pa.bests))+' and least well in the '+esc(partsName(pa.worsts))+' (attention and done-vs-plan; '+pa.rows.map(r=>r.label.toLowerCase()+' '+r.n).join(', ')+' sessions). Hard chunks are placed in the first, easy ones in the second.'});
+  if(rawE&&rawE.n>=10&&Math.abs(rawE.raw)>=.5)F.push({t:'Across '+rawE.n+' sessions your energy '+(rawE.raw<0?'drops':'rises')+' by '+f1(Math.abs(rawE.raw))+' points from start to end on average.'});
+  const dr=effM.find(x=>x.v<=-.4);if(dr)F.push({t:esc(dr.label)+' sessions leave your mood '+f1(-dr.v)+' points lower than your starting mood predicts, compared with your other work (n='+dr.n+').'});
+  const up=effM.slice().reverse().find(x=>x.v>=.4);if(up)F.push({t:esc(up.label)+' sessions leave your mood '+f1(up.v)+' points higher than your starting mood predicts (n='+up.n+').'});
+  ass.forEach(a=>{const rd=rRead(a);if(rd==='goes with higher'||rd==='goes with lower')F.push({t:esc(a.a)+' '+rd+' '+esc(a.b)+' (r = '+a.r.toFixed(2)+', 95% interval '+a.ci[0].toFixed(2)+' to '+a.ci[1].toFixed(2)+', '+a.n+' '+a.unit+').'});});
   const hb=hab.filter(x=>x.nOn>=5&&x.nOff>=5&&Math.abs(x.on-x.off)>=.4).sort((a,b)=>Math.abs(b.on-b.off)-Math.abs(a.on-a.off))[0];
   if(hb)F.push({t:'On days with “'+esc(hb.h.name)+'” your mood averages '+f1(hb.on)+', against '+f1(hb.off)+' on days without ('+hb.nOn+' and '+hb.nOff+' days).'});
 
-  const exps=c.measures.filter(m=>m.askBefore&&(m.when||[]).indexOf('before')>=0&&(m.when||[]).indexOf('after')>=0).map(m=>Object.assign({m:m,by:effect(sess,m.id)},expGap(sess,m.id)));
+  const exps=c.measures.filter(m=>!m.retired&&m.askBefore&&(m.when||[]).indexOf('before')>=0&&(m.when||[]).indexOf('after')>=0).map(m=>Object.assign({m:m},expGap(sess,m.id)));
   exps.forEach(x=>{if(x.n>=5&&Math.abs(x.act-x.exp)>=.5)F.push({t:esc(x.m.name)+' turns out '+(x.act>x.exp?'higher':'lower')+' than you predict: '+f1(x.act)+' against '+f1(x.exp)+' expected ('+x.n+' sessions).'});});
-  const gs=goalStats(sess);if(gs.n>=5&&gs.avg<75)F.push({t:'You reach on average '+Math.round(gs.avg)+'% of a chunk\'s goal post ('+gs.n+' chunks). Set smaller goal posts, or give chunks more time.'});
-  const expHtml='<div class="panel"><h3>Expectation and reality</h3><p class="muted small">What you predicted before a session against what you rated after it. Right of the centre line means it turned out higher than you expected.</p>'+
-    (gs.n?'<p class="small" style="margin-top:4px"><b>Chunk goal posts</b>: fully reached in <span class="mono">'+gs.full+' of '+gs.n+'</span> chunks, <span class="mono">'+Math.round(gs.avg)+'%</span> of the goal post on average.</p>':'')+
-    (exps.some(x=>x.n)?exps.filter(x=>x.n).map(x=>'<p class="small" style="margin-top:4px"><b>'+esc(x.m.name)+'</b>: expected <span class="mono">'+f1(x.exp)+'</span>, turned out <span class="mono">'+f1(x.act)+'</span> (n='+x.n+')</p>'+divbars(x.by.slice().reverse(),3)).join(''):
-      '<p class="empty">Appears once sessions have a prediction before and a rating after.</p>')+'</div>';
+  const gs=goalStats(sess);
+  if(gs.n>=5&&gs.met/gs.n<.5)F.push({t:'You met or beat the goal post in '+gs.met+' of '+gs.n+' chunks. Set smaller goal posts, or give chunks more time.'});
+  if(gs.nF>=5&&gs.said-gs.hit>=15)F.push({t:'Before a chunk you give it on average a '+Math.round(gs.said)+'% chance of meeting the goal post, and you meet it '+Math.round(gs.hit)+'% of the time ('+gs.nF+' chunks). Plan for less per chunk.'});
+  const gasLab=v=>v==null?'–':(v>0?'+':'')+f1(v);
+  const expHtml='<div class="panel"><h3>Expectation and reality</h3><p class="muted small">What you predicted before a session against what happened.</p>'+
+    (gs.n?'<p class="small" style="margin-top:4px"><b>Goal posts</b>: met or beaten in <span class="mono">'+gs.met+' of '+gs.n+'</span> chunks; mean attainment <span class="mono">'+gasLab(gs.avg)+'</span> on a scale from −2 (much less than the goal) to +2 (much more).</p>':'')+
+    (gs.nF?'<p class="small" style="margin-top:4px"><b>Your goal forecasts</b>: mean chance given <span class="mono">'+Math.round(gs.said)+'%</span>, goal met <span class="mono">'+Math.round(gs.hit)+'%</span> of the time (n='+gs.nF+'). Brier score <span class="mono">'+gs.brier.toFixed(2)+'</span>: 0 is perfect, 0.25 is what always saying 50% would earn.</p>':'')+
+    (!gs.n&&gs.nOld?'<p class="small muted" style="margin-top:4px">Old goal-post item (percent reached): fully reached in '+gs.oldFull+' of '+gs.nOld+' chunks. It is kept apart from the new −2 to +2 scale.</p>':'')+
+    (exps.some(x=>x.n)?exps.filter(x=>x.n).map(x=>'<p class="small" style="margin-top:4px"><b>'+esc(x.m.name)+'</b>: expected <span class="mono">'+f1(x.exp)+'</span>, turned out <span class="mono">'+f1(x.act)+'</span> (n='+x.n+')</p>').join(''):'')+
+    (!gs.n&&!gs.nF&&!exps.some(x=>x.n)?'<p class="empty">Appears once sessions have a prediction before and a rating after.</p>':'')+'</div>';
   const mOpts=c.measures.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===trendM?' selected':'')+'>'+esc(m.name)+'</option>').join('');
   const tm=c.measures.find(m=>m.id===trendM)||c.measures[0]||{id:'mood',name:'Mood'};
-  const tr=svgTrend(days,tm.id,tm.name);
+  const tr=svgTrend(days,tm.id,tm.name,tm.type==='pct'?0:1,tm.type==='pct'?100:c.scale);
+  // consistency of the repeated item: the same question asked twice, minutes apart, in about one session in five
+  const reps=[];sess.forEach(s=>{if(s.rep&&isNum(s.rep.v)&&s.post&&isNum(s.post[s.rep.id]))reps.push([s.post[s.rep.id],s.rep.v]);});
+  const repR=reps.length>=10?pearson(reps.map(x=>x[0]),reps.map(x=>x[1])):null,repSame=reps.length?reps.filter(x=>Math.abs(x[0]-x[1])<=1).length/reps.length*100:null;
   const ws=weeklySorted(),lastW=ws.length?phqScore(ws[ws.length-1]):null,prevW=ws.length>1?phqScore(ws[ws.length-2]):null;
   const flag=lastW&&(lastW.phq>=3||lastW.gad>=3),flag2=flag&&prevW&&(prevW.phq>=3||prevW.gad>=3);
   const band=s=>s<=2?'usual range':s<=5?'mild':s<=8?'moderate':'high';
@@ -1151,11 +1323,12 @@ function renderInsights(){
 
   el.innerHTML=checkupHtml()+recBar+
   '<div class="panel"><h3>Findings</h3>'+(F.length?'<ul class="find">'+F.map(f=>'<li'+(f.w?' class="warn"':'')+'>'+f.t+'</li>').join('')+'</ul>':
-    '<p class="empty">Not enough entries for a finding yet. Comparisons need at least 3 sessions in a group; sleep and habit links need 10 days.</p>')+
+    '<p class="empty">Not enough entries for a finding yet. Comparisons need at least 5 sessions in a group; correlations need 30 pairs.</p>')+
   '<div class="tiles">'+
     '<div class="tile"><div class="v">'+fmtMin(total)+'</div><div class="k">tracked work</div></div>'+
     '<div class="tile"><div class="v">'+sess.length+'</div><div class="k">sessions</div></div>'+
-    '<div class="tile"><div class="v">'+f1(mean(fAll))+'</div><div class="k">mean focus (1–'+c.scale+')</div></div>'+
+    '<div class="tile"><div class="v">'+(aAll.length?Math.round(mean(aAll))+'%':'–')+'</div><div class="k">attention on task'+(aAll.length?' ('+aAll.length+' sessions)':'')+'</div></div>'+
+    '<div class="tile"><div class="v">'+(aMin?fmtMin(focMin):'–')+'</div><div class="k">focused time'+(aMin?', of '+fmtMin(aMin):'')+'</div></div>'+
     '<div class="tile"><div class="v">'+f1(mean(mAll))+'</div><div class="k">mean mood (1–'+c.scale+')</div></div>'+
     '<div class="tile"><div class="v">'+(est.n?est.overall.toFixed(2)+'×':'–')+'</div><div class="k">actual vs planned time</div></div>'+
   '</div></div>'+
@@ -1171,30 +1344,30 @@ function renderInsights(){
   '<div class="panel"><h3>Actual time vs your estimate</h3><p class="muted small">Median of actual ÷ planned minutes for finished tasks. 1.0× means your estimate was right; 1.5× means it took half again as long.</p>'+
     (est.byType.length?hbars(est.byType,v=>v.toFixed(2)+'×',Math.max(2,est.byType[0].v),'tasks'):'<p class="empty">Appears once you finish tasks that have a time estimate.</p>')+'</div>'+
 
-  '<div class="panel"><h3>Focus and energy by time of day</h3>'+
-    (tod.some(x=>x.n)?'<p class="muted small">Mean focus after sessions that started in each part of the day.</p>'+hbars(tod.filter(x=>x.n),f1,c.scale,'sessions')+
-      (todE.some(x=>x.n)?'<p class="muted small" style="margin-top:6px">Mean energy after those sessions.</p>'+hbars(todE.filter(x=>x.n),f1,c.scale,'sessions'):''):'<p class="empty">Appears once sessions have an after-rating for focus.</p>')+'</div>'+
+  peakHtml(true)+
 
-  '<div class="panel"><h3>What each kind of work does to you</h3><p class="muted small">Average change from the rating before a session to the rating after it. Left of the centre line is a drop.'+(nRec?' Sessions logged from memory are left out: a before-and-after difference cannot be rebuilt from memory.':'')+'</p>'+
-    (effM.length?'<p class="small" style="margin-top:4px">Mood</p>'+divbars(effM,3)+(effE.length?'<p class="small" style="margin-top:6px">Energy</p>'+divbars(effE,3):''):'<p class="empty">Appears once sessions have both a before and an after rating.</p>')+'</div>'+
+  '<div class="panel"><h3>What each kind of work does to you</h3><p class="muted small" style="max-width:68ch">How your rating after a session compares with what your rating before it predicts, by kind of work. A plain after-minus-before difference mostly reflects where you started: high starts tend to fall and low starts to rise. Left of the centre line means that kind of work leaves you lower than your other work does. Each bar needs 5 sessions.'+(nRec?' Sessions logged from memory are left out.':'')+'</p>'+
+    (rawM||rawE?'<p class="small" style="margin-top:4px">Average change from start to end across all sessions: '+[rawM?'mood '+(rawM.raw>0?'+':'')+f1(rawM.raw)+' (n='+rawM.n+')':'',rawE?'energy '+(rawE.raw>0?'+':'')+f1(rawE.raw)+' (n='+rawE.n+')':''].filter(Boolean).join(', ')+'.</p>':'')+
+    (effM.length?'<p class="small" style="margin-top:4px">Mood</p>'+divbars(effM,2)+(effE.length?'<p class="small" style="margin-top:6px">Energy</p>'+divbars(effE,2):''):'<p class="empty">Appears once there are 10 sessions with a before and an after rating, and 5 of one kind.</p>')+'</div>'+
 
   expHtml+
 
   '<div class="panel"><h3>Habits</h3>'+(hab.length?heatHtml()+hab.map(x=>'<div class="hab"><div class="head"><span>'+esc(x.h.name)+'</span><span class="mono small muted">'+x.done+'/'+days.length+' days · '+Math.round(x.rate*100)+'% · streak '+streak(x.h.id)+'</span></div>'+
       (x.nOn>=5&&x.nOff>=5?'<div class="small muted">Mood on days with it '+f1(x.on)+' (n='+x.nOn+'), without '+f1(x.off)+' (n='+x.nOff+')</div>':'')+'</div>').join(''):'<p class="empty">No habits set up.</p>')+'</div>'+
 
-  '<div class="panel"><h3>What moves together</h3><p class="muted small">Correlation (r) runs from −1 to +1. Shown once there are 10 paired entries. It describes your data and does not prove cause.</p>'+
-    '<div class="scroll"><table class="tbl"><thead><tr><th>Pair</th><th>r</th><th>n</th></tr></thead><tbody>'+ass.map(a=>'<tr><td>'+esc(a.a)+' and '+esc(a.b)+'</td><td class="num">'+(a.r==null?'<span class="muted">needs '+Math.max(0,10-a.n)+' more</span>':(a.r>0?'+':'')+a.r.toFixed(2))+'</td><td class="num">'+a.n+' '+a.unit+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  '<div class="panel"><h3>What moves together</h3><p class="muted small" style="max-width:68ch">Correlation (r) runs from −1 to +1. It is shown from 30 pairs, with its 95% interval: the range the true value plausibly sits in. Below 0.3 either way, or when the interval includes 0, the link is read as unclear. It describes your data and does not prove cause.</p>'+
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Pair</th><th>r [95% interval]</th><th>n</th><th>Reading</th></tr></thead><tbody>'+ass.map(a=>'<tr><td>'+esc(a.a)+' and '+esc(a.b)+'</td><td class="num">'+(a.r==null?'–':(a.r>0?'+':'')+a.r.toFixed(2)+' ['+a.ci[0].toFixed(2)+', '+a.ci[1].toFixed(2)+']')+'</td><td class="num">'+a.n+' '+a.unit+'</td><td>'+(a.r==null?'<span class="muted">'+rRead(a)+'</span>':esc(rRead(a)))+'</td></tr>').join('')+'</tbody></table></div></div>'+
+  (reps.length?'<div class="panel"><h3>How steadily you use the scales</h3><p class="small">In '+reps.length+' session'+(reps.length===1?'':'s')+' one feeling question was asked twice, minutes apart. The two answers were within one point of each other '+Math.round(repSame)+'% of the time'+(repR!=null?', and correlate at r = '+repR.toFixed(2):'')+'.</p><p class="muted small" style="max-width:68ch">'+(reps.length<10?'The correlation appears from 10 repeats. ':'')+'High agreement means a change between two of your ratings is more likely real than noise. Below about 0.7, read single changes with care and look at averages over several sessions.</p></div>':'')+
 
   '<div class="panel"><h3>Wellbeing watch</h3>'+
     (bl.ready?'<p>Mood, last 7 days: <span class="mono">'+f1(bl.recent)+'</span>. Your baseline over the 4 weeks before: <span class="mono">'+f1(bl.base)+'</span>. '+
       (bl.z<=-1?'<span class="pill warn">below baseline</span>':bl.z>=1?'<span class="pill">above baseline</span>':'<span class="pill">within your usual range</span>')+'</p>':
       '<p class="muted">The baseline comparison starts once there are 10 days with a mood rating in the previous 4 weeks and 4 in the last 7 (so far: '+bl.base+' and '+bl.rec+').</p>')+
-    (ws.length?'<div><p class="muted small">Weekly screen, total out of 12</p>'+hbars(ws.slice(-8).map(w=>{const s=phqScore(w);return{label:labelDay(dkey(w.t)),v:s.total,n:1};}),v=>v+' / 12',12,'screen').replace(/<span class="n">n=1<\/span>/g,'<span class="n"></span>')+'</div>'+
+    (ws.length?'<div><p class="muted small">Two-week screen (PHQ-4), total out of 12</p>'+hbars(ws.slice(-8).map(w=>{const s=phqScore(w);return{label:labelDay(dkey(w.t)),v:s.total,n:1};}),v=>v+' / 12',12,'screen').replace(/<span class="n">n=1<\/span>/g,'<span class="n"></span>')+'</div>'+
       '<p class="small">Latest: total '+lastW.total+' ('+band(lastW.total)+'), low mood pair '+lastW.phq+'/6, worry pair '+lastW.gad+'/6.</p>':
-      '<p class="muted">No weekly screen yet. It takes four taps on the Today tab.</p>')+
+      '<p class="muted">No two-week screen yet. It takes four taps on the Today tab.</p>')+
     (flag?'<div class="note'+(flag2?' bad':'')+'">'+(flag2?'Two screens in a row are at or above the usual cut-off of 3 on a pair. That is worth a conversation with your doctor or your campus counselling service, whatever the rest of this page says.':
-      'Your latest screen is at or above the usual cut-off of 3 on a pair. One high week is common. If it repeats next week, talk to your doctor or campus counselling.')+
+      'Your latest screen is at or above the usual cut-off of 3 on a pair. One high screen is common. If the next one is high too, talk to your doctor or campus counselling.')+
       ' This screen cannot diagnose anything. If you ever feel unsafe, 9-8-8 answers calls and texts at any hour in Canada.</div>':'')+'</div>';
 }
 
@@ -1202,10 +1375,11 @@ function renderInsights(){
 function renderSetup(){
   if(!ready()){['set-measures','set-habits','set-misc','set-cal'].forEach(i=>{$('#'+i).innerHTML=loadingHtml();});return;}
   const c=cfg();
-  $('#set-measures').innerHTML=c.measures.map((m,i)=>'<div class="ed" data-i="'+i+'">'+
+  $('#set-measures').innerHTML=c.measures.map((m,i)=>m.retired?'':'<div class="ed" data-i="'+i+'">'+
     '<input class="in" data-chg="m-name" value="'+esc(m.name)+'" aria-label="Scale name">'+
-    '<input class="in" data-chg="m-low" value="'+esc(m.low||'')+'" aria-label="Label for 1">'+
-    '<input class="in" data-chg="m-high" value="'+esc(m.high||'')+'" aria-label="Label for '+c.scale+'">'+
+    '<input class="in" data-chg="m-low" value="'+esc(m.low||'')+'" aria-label="Label for the lowest answer" placeholder="Lowest">'+
+    '<input class="in" data-chg="m-mid" value="'+esc(m.mid||'')+'" aria-label="Label for the middle" placeholder="Middle (optional)">'+
+    '<input class="in" data-chg="m-high" value="'+esc(m.high||'')+'" aria-label="Label for the highest answer" placeholder="Highest">'+
     '<input class="in" style="grid-column:1/-1" data-chg="m-ask" value="'+esc(m.ask||'')+'" placeholder="Question asked after work or in a check-in" aria-label="Question">'+
     '<input class="in" style="grid-column:1/-1" data-chg="m-askb" value="'+esc(m.askBefore||'')+'" placeholder="Question asked before work, worded as a prediction (optional)" aria-label="Question before work">'+
     '<div class="w">'+WHEN.map(w=>'<label><input type="checkbox" data-chg="m-when" value="'+w[0]+'"'+((m.when||[]).indexOf(w[0])>=0?' checked':'')+'> '+w[1]+'</label>').join('')+
@@ -1216,7 +1390,8 @@ function renderSetup(){
     '<button type="button" class="btn sm ghost" data-act="h-del">Remove</button></div>').join('')||'<p class="empty">No habits. Add one.</p>';
   $('#set-misc').innerHTML='<label class="field">Kinds of work, separated by commas<input data-chg="types" value="'+esc(c.taskTypes.join(', '))+'"></label>'+
     '<div class="grid2" style="margin-top:10px"><label class="field">Ask for a check-in after this many hours without a rating<input type="number" min="1" max="24" data-chg="nudge" value="'+c.nudgeHours+'"></label>'+
-    '<label class="field">Only ask between these hours<span class="row"><input type="number" min="0" max="23" data-chg="ds" value="'+c.dayStart+'" aria-label="From hour" style="width:5rem"><span>and</span><input type="number" min="1" max="24" data-chg="de" value="'+c.dayEnd+'" aria-label="To hour" style="width:5rem"></span></label></div>';
+    '<label class="field">Only ask between these hours<span class="row"><input type="number" min="0" max="23" data-chg="ds" value="'+c.dayStart+'" aria-label="From hour" style="width:5rem"><span>and</span><input type="number" min="1" max="24" data-chg="de" value="'+c.dayEnd+'" aria-label="To hour" style="width:5rem"></span></label></div>'+
+    tzOldHtml(c);
   $('#set-cal').innerHTML=setCalHtml();
   const ac=Platform.account||{mode:'local'};
   $('#set-acct').innerHTML=(ac.mode==='firebase'?'<p class="small">Synced with your Google account <b>'+esc(ac.email)+'</b>. Your log is the same on every device where you sign in.</p><div><button type="button" class="btn sm" data-act="sign-out">Sign out</button></div>':
@@ -1243,27 +1418,39 @@ function renderBridge(){const el=$('#set-bridge');if(!el)return;const inp=$('#br
     (bridgeMsg?'<p class="small" style="color:var(--bad)">'+esc(bridgeMsg)+'</p>':'');
   const ni=$('#bridge-url');if(ni)ni.value=keep||(b&&b.url)||'';}
 function bridgeErr(e){return calMsg(e&&e.code)+(e&&e.message&&e.message!=='wrong key'?' ('+e.message+')':'');}
-function stripCfg(c){return{version:c.version||1,scale:c.scale,measures:c.measures,habits:c.habits,taskTypes:c.taskTypes,nudgeHours:c.nudgeHours,dayStart:c.dayStart,dayEnd:c.dayEnd,cal:c.cal};}
+/* entries saved before entries kept their own time zone are read in this zone (for "when to do hard work") */
+function tzOldHtml(c){let zones=[];try{zones=Intl.supportedValuesOf('timeZone');}catch(e){zones=[];}
+  const cur=c.tzOld||'';if(cur&&zones.indexOf(cur)<0)zones=zones.concat([cur]);
+  let old=0;S.sessions.forEach(s=>{if(!s.tz)old++;});S.checkins.forEach(x=>{if(!x.tz)old++;});if(!old&&!cur)return '';
+  return '<label class="field" style="margin-top:10px;max-width:28rem">Time zone you lived in for older entries<select data-chg="tzOld"><option value="">This device\'s zone ('+esc(HERE||'unknown')+')</option>'+
+    zones.map(z=>'<option value="'+esc(z)+'"'+(z===cur?' selected':'')+'>'+esc(z.replace(/_/g,' '))+'</option>').join('')+'</select></label>'+
+    '<p class="muted small" style="max-width:68ch">New entries keep the time zone they were made in. '+old+' older entr'+(old===1?'y does':'ies do')+' not, so they are read in the zone you pick here when the log works out which part of the day suits hard work. If you have moved or travelled since, pick the zone you lived in then.</p>';}
+function stripCfg(c){return{version:c.version||1,scale:c.scale,measures:c.measures,habits:c.habits,taskTypes:c.taskTypes,nudgeHours:c.nudgeHours,dayStart:c.dayStart,dayEnd:c.dayEnd,cal:c.cal,tzOld:c.tzOld||''};}
 function validateCfg(o){
   if(!o||typeof o!=='object'||Array.isArray(o))return 'The JSON must be one object.';
   if(!Array.isArray(o.measures)||!Array.isArray(o.habits)||!Array.isArray(o.taskTypes))return 'It needs "measures", "habits" and "taskTypes" lists.';
   const ids=new Set();
   for(const m of o.measures){if(!m||!/^[A-Za-z0-9_]+$/.test(m.id||'')||!m.name)return 'Every measure needs a "name" and an "id" made of letters, digits or underscores.';
     if(ids.has(m.id))return 'Two measures share the id "'+m.id+'".';ids.add(m.id);
-    if(!Array.isArray(m.when)||m.when.some(w=>['before','after','moment'].indexOf(w)<0))return 'Measure "'+m.id+'": "when" must list before, after or moment.';}
+    if(!Array.isArray(m.when)||m.when.some(w=>['before','after','moment'].indexOf(w)<0))return 'Measure "'+m.id+'": "when" must list before, after or moment.';
+    if(m.type!==undefined&&m.type!=='scale'&&m.type!=='pct')return 'Measure "'+m.id+'": "type" must be "scale" or "pct".';
+    if(m.v!==undefined&&!(Number.isInteger(m.v)&&m.v>=1))return 'Measure "'+m.id+'": "v" must be a whole number from 1.';}
   const hs=new Set();
   for(const h of o.habits){if(!h||!/^[A-Za-z0-9_]+$/.test(h.id||'')||!h.name)return 'Every habit needs a "name" and an "id" made of letters, digits or underscores.';if(hs.has(h.id))return 'Two habits share the id "'+h.id+'".';hs.add(h.id);}
   if(o.taskTypes.some(t=>typeof t!=='string'||!t.trim()))return '"taskTypes" must be a list of names.';
   if(o.scale!==undefined&&!(o.scale>=3&&o.scale<=10))return '"scale" must be between 3 and 10.';
   if(o.cal!==undefined&&(!o.cal||typeof o.cal!=='object'||Array.isArray(o.cal)))return '"cal" must be an object.';
+  if(o.tzOld!==undefined&&typeof o.tzOld!=='string')return '"tzOld" must be a time zone name such as "America/Toronto", or empty.';
   return null;}
 function aiBrief(){return 'This is the configuration for my personal work, mood and habit tracker. Change it as I ask below and reply with only the complete JSON, in the same shape.\n\nRules:\n'+
-  '- "measures" are rating scales answered from 1 to "scale". Each needs a unique "id" (letters, digits, underscore), a "name", "low" and "high" labels for the two ends, and "when": any of "before" (asked before a work session), "after" (asked after it), "moment" (asked in a stand-alone check-in). Optional "ask" is the question shown after work or in a check-in; optional "askNow" replaces it in a check-in. Optional "askBefore" is the question shown before work, worded as a prediction; a scale that has it and is asked both before and after gets an expectation-against-outcome comparison.\n'+
-  '- Keep the ids mood, energy, tension and focus if those scales stay: the analysis looks them up by id. Changing an id cuts a scale off from its past data.\n'+
+  '- "measures" are rating scales answered from 1 to "scale", or from 0 to 100% in steps of 10 when "type" is "pct". Each needs a unique "id" (letters, digits, underscore), a "name", "low" and "high" labels for the two ends, optional "mid" for the middle, and "when": any of "before" (asked before a work session), "after" (asked after it), "moment" (asked in a stand-alone check-in). Optional "ask" is the question shown after work or in a check-in; optional "askNow" replaces it in a check-in. Optional "askBefore" is the question shown before work, worded as a prediction; a scale that has it and is asked both before and after gets an expectation-against-outcome comparison.\n'+
+  '- "v" is the version of a scale\'s wording, stored with every answer. When you change the meaning or the end labels of a scale, raise its "v" by one. When you replace a scale with a different question, give the new one a new id and keep the old one with "retired": true and "when": [] so its past answers stay readable.\n'+
+  '- Keep the ids mood, energy, tension, want, demand, attn and prod if those scales stay: the analysis looks them up by id. Changing an id cuts a scale off from its past data.\n'+
   '- "habits" are daily yes/no habits with "id", "name" and "perWeek" (target days per week, 1 to 7).\n'+
   '- "taskTypes" is the list of kinds of work.\n'+
+  '- "tzOld" is the time zone (such as "America/Toronto") used to read entries saved before entries kept their own zone; empty means this device\'s zone.\n'+
   '- "nudgeHours" is how many hours without a rating before the page asks for a check-in; "dayStart" and "dayEnd" are the hours of the day between which it asks.\n'+
-  '- "cal" holds the calendar settings: "workStart" and "workEnd" are the preferred working hours, "eveningEnd" is how late overflow work may run, "maxBlock" is how many minutes an unplanned session may run before the page asks whether you are still working, "breakMin" is the gap in minutes kept between placeholders, and "alert" (true or false) turns the calendar alert at the end of the planned time of a session on or off. Leave "on", "calendars", "target" and "never" exactly as they are.\n\n'+
+  '- "cal" holds the calendar settings: "workStart" and "workEnd" are the preferred working hours, "eveningEnd" is how late overflow work may run, "maxBlock" is how many minutes an unplanned session may run before the page asks whether you are still working, "breakMin" is the gap in minutes kept between placeholders, "alert" (true or false) turns the calendar alert at the end of the planned time of a session on or off, and "peak" says where hard and long chunks go: "auto" (learned from my sessions), "Morning", "Afternoon", "Evening" or "off" (always the earliest free slot). Leave "on", "calendars", "target" and "never" exactly as they are.\n\n'+
   'What I want changed: [write it here]\n\nCurrent configuration:\n'+JSON.stringify(stripCfg(cfg()),null,2);}
 async function copyText(txt,okMsg){try{await navigator.clipboard.writeText(txt);toast(okMsg);}catch(e){const ta=$('#cfg-json');ta.value=txt;ta.focus();ta.select();toast('Copying is blocked here. The text is selected in the box: copy it by hand.');}}
 
@@ -1284,12 +1471,17 @@ function importFile(f){if(!f)return;const r=new FileReader();
 function exportDaily(){const c=cfg(),first=firstKey();if(!first){toast('Nothing to export yet.');return;}
   const keepRec=inclRecall;inclRecall=false; // the exported daily means never mix in ratings given from memory
   const days=buildDays(first<addDays(today(),-399)?addDays(today(),-399):first,today());inclRecall=keepRec;
-  const head=['date','minutes_worked','sessions','sleep_hours','sleep_quality'].concat(c.measures.map(m=>'mean_'+m.id),c.habits.map(h=>'habit_'+h.id));
-  return save('self-study-daily.csv',csv([head].concat(days.map(d=>[d.k,Math.round(d.min),d.n,isNum(d.day.sleepH)?d.day.sleepH:'',isNum(d.day.sleepQ)?d.day.sleepQ:'']
+  const head=['date','minutes_worked','sessions','sleep_hours','sleep_quality','day_productivity_0_10'].concat(c.measures.map(m=>'mean_'+m.id),c.habits.map(h=>'habit_'+h.id));
+  return save('self-study-daily.csv',csv([head].concat(days.map(d=>[d.k,Math.round(d.min),d.n,isNum(d.day.sleepH)?d.day.sleepH:'',isNum(d.day.sleepQ)?d.day.sleepQ:'',isNum(d.day.prod)?d.day.prod:'']
     .concat(c.measures.map(m=>isNum(d.m[m.id])?d.m[m.id].toFixed(2):''),c.habits.map(h=>d.day.habits&&d.day.habits[h.id]?1:0))))));}
 function exportSessions(){const c=cfg();if(!S.sessions.size){toast('No sessions to export yet.');return;}
-  const head=['start','end','minutes','title','source','type','note','recalled','hours_until_logged','chunk','planned_minutes','goal_post','goal_reached_pct'].concat(c.measures.map(m=>'pre_'+m.id),c.measures.map(m=>'post_'+m.id),c.measures.map(m=>'overall_'+m.id));
-  const rows=Array.from(S.sessions.values()).sort((a,b)=>a.start-b.start).map(s=>[new Date(s.start).toISOString(),new Date(s.end||s.start).toISOString(),s.min,s.title,s.course,s.type,s.note,s.retro?1:0,s.retro&&s.loggedAt?((s.loggedAt-(s.end||s.start))/36e5).toFixed(1):'',s.chunkIdx||'',isNum(s.planMin)?s.planMin:'',s.goal||'',isNum(s.goalPct)?s.goalPct:'']
+  // item_versions lists "id:version" for every item answered; sessions saved before versions existed read as item set 1
+  const head=['start','end','minutes','title','source','type','note','recalled','hours_until_logged','chunk','chunk_challenge','planned_minutes','goal_post','goal_likelihood_pct','goal_attainment_-2_to_2','goal_reached_pct_old_item','output','output_unit','item_versions','repeat_item','repeat_value']
+    .concat(c.measures.map(m=>'pre_'+m.id),c.measures.map(m=>'post_'+m.id),c.measures.map(m=>'overall_'+m.id));
+  const num=v=>isNum(v)?v:'';
+  const rows=Array.from(S.sessions.values()).sort((a,b)=>a.start-b.start).map(s=>[new Date(s.start).toISOString(),new Date(s.end||s.start).toISOString(),s.min,s.title,s.course,s.type,s.note,s.retro?1:0,s.retro&&s.loggedAt?((s.loggedAt-(s.end||s.start))/36e5).toFixed(1):'',s.chunkIdx||'',
+      s.lvl?LVL[s.lvl].toLowerCase():'',num(s.planMin),s.goal||'',num(s.goalP),num(s.gas),num(s.goalPct),num(s.out),s.outUnit||'',
+      s.iv?Object.keys(s.iv).map(k=>k+':'+s.iv[k]).join(';'):'set1',s.rep?s.rep.id:'',s.rep?num(s.rep.v):'']
     .concat(c.measures.map(m=>s.pre&&isNum(s.pre[m.id])?s.pre[m.id]:''),c.measures.map(m=>s.post&&isNum(s.post[m.id])?s.post[m.id]:''),c.measures.map(m=>s.overall&&isNum(s.overall[m.id])?s.overall[m.id]:'')));
   return save('self-study-sessions.csv',csv([head].concat(rows)));}
 function exportAll(){const o={exportedAt:new Date().toISOString(),config:stripCfg(cfg())};
@@ -1310,8 +1502,8 @@ document.addEventListener('click',e=>{
     case 'close':closeSheet();break;
     case 'start':{const t=S.tasks.get(id);if(t)beforeSheet({taskId:id,title:t.title,course:t.course||'',type:t.type||''});break;}
     case 'start-free':beforeSheet({taskId:'',title:'Unplanned work',course:'',type:''});break;
-    case 'begin':{const t=sheetCtx.task,ci=sheetCtx.chunk,st=Date.now();
-      put('config','active',{taskId:t.taskId,title:t.title,course:t.course,type:t.type,start:st,pausedAt:null,pausedMs:0,pre:readRates(),chunkId:ci?ci.id:'',chunkIdx:ci?ci.idx:null,chunkN:ci?ci.n:0,goal:ci?ci.goal:'',planMin:ci?ci.left:null});
+    case 'begin':{const t=sheetCtx.task,ci=sheetCtx.chunk,st=Date.now(),gp=selVal('goalP');
+      put('config','active',{taskId:t.taskId,title:t.title,course:t.course,type:t.type,start:st,pausedAt:null,pausedMs:0,pre:readRates(),chunkId:ci?ci.id:'',chunkIdx:ci?ci.idx:null,chunkN:ci?ci.n:0,goal:ci?ci.goal:'',lvl:ci?ci.lvl:null,goalP:gp!=null?Number(gp):null,planMin:ci?ci.left:null,tz:HERE});
       closeSheet();if(tab!=='mini'){location.hash='today';window.scrollTo(0,0);}calOnStart(st);break;}
     case 'pause':{const a=active();if(a&&!a.pausedAt){put('config','active',Object.assign({},a,{pausedAt:Date.now()}));parkAlert();}break;}
     case 'resume':{const a=active();if(a&&a.pausedAt){put('config','active',Object.assign({},a,{pausedMs:(a.pausedMs||0)+(Date.now()-a.pausedAt),pausedAt:null}));calOnResume(a.start);}break;}
@@ -1319,16 +1511,18 @@ document.addEventListener('click',e=>{
     case 'stopped-early':afterSheet(true);break;
     case 'still':{const a=active();if(a)put('config','active',Object.assign({},a,{ack:Date.now()}));break;}
     case 'save-session':{const a=active();if(!a){closeSheet();break;}const min=Math.max(1,Number($('#f-min').value)||1),endTs=Math.max(a.start+6e4,Math.min(sheetCtx.end,a.start+(a.pausedMs||0)+min*6e4));
-      const fin=selVal('c-fin'),pv=selVal('c-pct'),pf=$('#c-pctf'),pct=pv!=null&&pf&&!pf.hidden?Number(pv):null,exb=$('#c-extra-box'),open=exb&&!exb.hidden;
+      const fin=selVal('c-fin'),gv=selVal('c-gas'),pf=$('#c-pctf'),gas=gv!=null&&pf&&!pf.hidden?Number(gv):null,exb=$('#c-extra-box'),open=exb&&!exb.hidden;
       const extra=open?Math.max(0,Math.round(Number($('#c-extra').value)||0)):0,carry=!!(open&&$('#c-carry')&&$('#c-carry').checked),dn=$('#f-done'),taskDone=!!(dn&&dn.checked&&a.taskId);
-      put('sessions',uid(),{taskId:a.taskId||'',title:a.title,course:a.course||'',type:a.type||'',start:a.start,end:endTs,min:Math.round(min*10)/10,pre:a.pre||{},post:readRates(),note:$('#f-note').value.trim(),
-        chunkId:a.chunkId||'',chunkIdx:a.chunkIdx||null,planMin:a.planMin!=null?a.planMin:null,goal:a.goal||'',goalPct:pct});
+      const post=readRates(),ov=parseFloat($('#f-out').value),unit=$('#f-unit').value.trim(),rf=$('#sheet-body .crate[data-m="rep"]'),rv=selVal('rep');
+      put('sessions',uid(),{taskId:a.taskId||'',title:a.title,course:a.course||'',type:a.type||'',start:a.start,end:endTs,tz:a.tz||HERE,min:Math.round(min*10)/10,pre:a.pre||{},post:post,note:$('#f-note').value.trim(),
+        iv:ivOf(a.pre,post),chunkId:a.chunkId||'',chunkIdx:a.chunkIdx||null,planMin:a.planMin!=null?a.planMin:null,goal:a.goal||'',lvl:a.lvl||null,goalP:isNum(a.goalP)?a.goalP:null,gas:gas,
+        out:isNum(ov)&&ov>=0?ov:null,outUnit:isNum(ov)&&ov>=0?unit:'',rep:rf&&rv!=null?{id:rf.dataset.id,v:Number(rv)}:null});
       if(a.taskId){const t=S.tasks.get(a.taskId);if(t){const ch=getChunks(t),k=ch.findIndex(x=>x.id===a.chunkId);
-        if(k>=0){const c0=ch[k],done=taskDone||(ch.length>1?fin!=='no':extra>0||pct===100);
-          if(done){c0.done=true;c0.doneAt=Date.now();}if(pct!=null)c0.pct=pct;
+        if(k>=0){const c0=ch[k],done=taskDone||(ch.length>1?fin!=='no':extra>0||(gas!=null&&gas>=0));
+          if(done){c0.done=true;c0.doneAt=Date.now();}if(gas!=null)c0.gas=gas;
           if(extra>0){const nx=ch[k+1]&&!ch[k+1].done?ch[k+1]:null,g=carry&&c0.goal?'Finish: '+c0.goal:'';
-            if(nx){nx.min+=extra;if(g)nx.goal=g+(nx.goal?' · '+nx.goal:'');}else ch.push({id:'c'+uid(),min:extra,goal:g,done:false,ev:null});}}
-        const upd={chunks:ch,est0:t.est0||t.est};if(ch.length)upd.est=sumMin(ch);if(taskDone){upd.done=true;upd.doneAt=Date.now();}
+            if(nx){nx.min+=extra;if(g)nx.goal=g+(nx.goal?' · '+nx.goal:'');}else ch.push({id:'c'+uid(),min:extra,goal:g,note:c0.note||'',lvl:c0.lvl||2,done:false,ev:null});}}
+        const upd={chunks:ch,est0:t.est0||t.est};if(ch.length)upd.est=sumMin(ch);if(taskDone){upd.done=true;upd.doneAt=Date.now();}if(isNum(ov)&&unit)upd.outUnit=unit;
         put('tasks',a.taskId,Object.assign({},t,upd));}}
       del('config','active');closeSheet();toast('Session saved: '+fmtMin(min));calOnFinish(a,endTs,{taskDone:taskDone});break;}
     case 'discard':if(armed(b,'Tap again to discard')){const a=active();del('config','active');closeSheet();if(a)calOnFinish(a,Date.now(),{discard:true});}break;
@@ -1343,10 +1537,10 @@ document.addEventListener('click',e=>{
     case 'ch-del':{const i=+b.closest('.chk').dataset.i,x=sheetCtx.chunks[i];if(!x||x.done)break;if(x.ev)sheetCtx.dropped.push(x.ev);sheetCtx.chunks.splice(i,1);
       if(sheetCtx.chunks.length===1&&!sheetCtx.chunks[0].done)$('#f-est').value=hrs(sheetCtx.chunks[0].min);chunkEd();bankBox();break;}
     case 'checkin':checkinSheet();break;
-    case 'save-checkin':{const v=readRates();if(!Object.keys(v).length){toast('Tap at least one number first.');break;}put('checkins',uid(),{t:Date.now(),vals:v,note:$('#f-note').value.trim()});closeSheet();toast('Check-in saved');break;}
+    case 'save-checkin':{const v=readRates();if(!Object.keys(v).length){toast('Tap at least one number first.');break;}put('checkins',uid(),{t:Date.now(),tz:HERE,vals:v,iv:ivOf(v),note:$('#f-note').value.trim()});closeSheet();toast('Check-in saved');break;}
     case 'weekly':weeklySheet();break;
     case 'save-weekly':{const v=readRates(),a=[0,1,2,3].map(i=>v['q'+i]);if(a.some(x=>x===undefined)){$('#f-err').textContent='Answer all four questions to get a score.';break;}
-      put('weekly',uid(),{t:Date.now(),a:a});closeSheet();toast('Weekly screen saved. The result is under Insights.');break;}
+      put('weekly',uid(),{t:Date.now(),a:a});closeSheet();toast('Two-week screen saved. The result is under Insights.');break;}
     case 'habit':{const k=today(),d=clone(S.days.get(k)||{});d.habits=d.habits||{};const hid=b.dataset.id;if(d.habits[hid])delete d.habits[hid];else d.habits[hid]=true;put('days',k,d);break;}
     case 'task-new':taskSheet(null);break;
     case 'task-edit':taskSheet(id);break;
@@ -1371,7 +1565,8 @@ document.addEventListener('click',e=>{
     case 'retro-here':{const tk=sheetCtx&&sheetCtx.task;if(tk)retroSheet(tk);break;}
     case 'retro-free':retroSheet({taskId:'',title:'Unplanned work',course:'',type:''});break;
     case 'save-retro':{const r=retroTimes();if(r.err){$('#f-err').textContent=r.err;break;}const tk=sheetCtx.task;
-      put('sessions',uid(),{taskId:tk.taskId||'',title:tk.title,course:tk.course||'',type:tk.type||'',start:r.s,end:r.e,min:r.min,pre:{},post:{},overall:readRates(),retro:true,chunkId:(tk.taskId&&chunkFor(tk.taskId)||{}).id||'',loggedAt:Date.now(),note:$('#f-note').value.trim()});
+      const ovr=readRates();
+      put('sessions',uid(),{taskId:tk.taskId||'',title:tk.title,course:tk.course||'',type:tk.type||'',start:r.s,end:r.e,tz:HERE,min:r.min,pre:{},post:{},overall:ovr,iv:ivOf(ovr),retro:true,chunkId:(tk.taskId&&chunkFor(tk.taskId)||{}).id||'',loggedAt:Date.now(),note:$('#f-note').value.trim()});
       const dn=$('#f-done');if(dn&&dn.checked&&tk.taskId){const t=S.tasks.get(tk.taskId);if(t){put('tasks',tk.taskId,Object.assign({},t,{done:true,doneAt:Date.now()}));releaseBlocks(tk.taskId,'✅ ',true);}}
       closeSheet();toast('Logged '+fmtMin(r.min)+' of past work');break;}
     case 'cal-connect':editCfg(c=>{c.cal.on=true;});calRefresh(true);break;
@@ -1410,8 +1605,10 @@ document.addEventListener('change',e=>{
     case 'task-done':{const id=el.closest('[data-id]').dataset.id,t=S.tasks.get(id);if(t){put('tasks',id,Object.assign({},t,{done:el.checked,doneAt:el.checked?Date.now():null}));if(el.checked)releaseBlocks(id,'\u2705 ',true);}break;}
     case 'sleepH':{const d=clone(S.days.get(today())||{}),v=parseFloat(el.value);if(isNum(v)&&v>=0&&v<=24)d.sleepH=v;else delete d.sleepH;put('days',today(),d);break;}
     case 'sleepQ':{const d=clone(S.days.get(today())||{}),v=parseInt(el.value,10);if(isNum(v))d.sleepQ=v;else delete d.sleepQ;put('days',today(),d);break;}
+    case 'dayProd':{const k=el.dataset.k||today(),d=clone(S.days.get(k)||{}),v=parseInt(el.value,10);if(isNum(v)&&v>=0&&v<=10)d.prod=v;else delete d.prod;put('days',k,d);break;}
     case 'recall':inclRecall=el.checked;try{localStorage.setItem('ssl-recall',inclRecall?'1':'0');}catch(err){}renderAll();break;
     case 'cal-alert':editCfg(c=>{c.cal.alert=el.checked;});break;
+    case 'cal-peak':editCfg(c=>{c.cal.peak=el.value;});break;
     case 'cal-ws':editCfg(c=>{c.cal.workStart=Math.max(0,Math.min(23,Number(el.value)||0));});break;
     case 'cal-we':editCfg(c=>{c.cal.workEnd=Math.max(1,Math.min(24,Number(el.value)||18));});break;
     case 'cal-ee':editCfg(c=>{c.cal.eveningEnd=Math.max(1,Math.min(24,Number(el.value)||22));});break;
@@ -1424,6 +1621,7 @@ document.addEventListener('change',e=>{
     case 'm-name':editCfg(c=>{c.measures[i].name=el.value.trim()||'Scale';});break;
     case 'm-low':editCfg(c=>{c.measures[i].low=el.value.trim();});break;
     case 'm-high':editCfg(c=>{c.measures[i].high=el.value.trim();});break;
+    case 'm-mid':editCfg(c=>{const v=el.value.trim();if(v)c.measures[i].mid=v;else delete c.measures[i].mid;});break;
     case 'm-ask':editCfg(c=>{c.measures[i].ask=el.value.trim();});break;
     case 'm-askb':editCfg(c=>{const v=el.value.trim();if(v)c.measures[i].askBefore=v;else delete c.measures[i].askBefore;});break;
     case 'm-when':editCfg(c=>{const w=new Set(c.measures[i].when||[]);if(el.checked)w.add(el.value);else w.delete(el.value);c.measures[i].when=Array.from(w);});break;
@@ -1433,13 +1631,15 @@ document.addEventListener('change',e=>{
     case 'nudge':editCfg(c=>{c.nudgeHours=Math.max(1,Math.min(24,Number(el.value)||4));});break;
     case 'ds':editCfg(c=>{c.dayStart=Math.max(0,Math.min(23,parseInt(el.value,10)||0));});break;
     case 'de':editCfg(c=>{c.dayEnd=Math.max(1,Math.min(24,parseInt(el.value,10)||24));});break;
+    case 'tzOld':editCfg(c=>{c.tzOld=el.value;});break;
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();});
 document.addEventListener('input',e=>{const id=e.target.id,ck=e.target.dataset&&e.target.dataset.ch;
   if(id==='f-est')estInput();
   if(id==='c-extra')delete e.target.dataset.auto;
-  if(ck&&sheetCtx&&sheetCtx.chunks){const row=e.target.closest('.chk'),x=row&&sheetCtx.chunks[+row.dataset.i];if(x){if(ck==='min'){x.min=Math.round((parseFloat(e.target.value)||0)*60);if(sheetCtx.chunks.length>1)$('#f-est').value=hrs(sumMin(sheetCtx.chunks));const sm=$('#ch-sum');if(sm)sm.textContent=chSum();bankBox();}else x.goal=e.target.value;}return;}
+  if(ck&&sheetCtx&&sheetCtx.chunks){const row=e.target.closest('.chk'),x=row&&sheetCtx.chunks[+row.dataset.i];if(x){if(ck==='min'){x.min=Math.round((parseFloat(e.target.value)||0)*60);if(sheetCtx.chunks.length>1)$('#f-est').value=hrs(sumMin(sheetCtx.chunks));const sm=$('#ch-sum');if(sm)sm.textContent=chSum();bankBox();}
+    else if(ck==='lvl'){x.lvl=Number(e.target.value)||2;bankBox();}else if(ck==='note')x.note=e.target.value;else x.goal=e.target.value;}return;}
   if(id==='f-est'||id==='f-due')bankBox();else if(id==='r-day'||id==='r-from'||id==='r-to')retroDur();});
 setInterval(()=>{if(ready()&&cfg().cal.on&&!document.hidden&&Date.now()-CAL.tried>3e5)calRefresh();},60000); // keep busy time current
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready()&&cfg().cal.on&&Date.now()-CAL.tried>12e4)calRefresh();});
