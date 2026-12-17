@@ -903,18 +903,18 @@ async function gcCall(tool,input,isRead){
   catch(e){if(isRead&&e&&e.retryable){await new Promise(z=>setTimeout(z,1200+Math.random()*1200));return await Platform.calendar(tool,input);}throw e;}}
 function normEvent(e,cal){if(!e||e.status==='cancelled')return null;const a=Date.parse(e.start&&e.start.dateTime),b=Date.parse(e.end&&e.end.dateTime);
   if(!isFinite(a)||!isFinite(b)||b<=a)return null; // all-day events carry no clock time and never block hours
-  return{id:e.id,cal:cal,s:a,e:b,free:e.availability==='AVAILABILITY_FREE'||e.transparency==='transparent'};}
+  return{id:e.id,cal:cal,s:a,e:b,t:e.summary||'',free:e.availability==='AVAILABILITY_FREE'||e.transparency==='transparent'};}
 function calIds(){const c=cfg().cal,ids=c.calendars.map(x=>x.id||''),tg=(c.target&&c.target.id)||'';if(ids.indexOf(tg)<0)ids.push(tg);return ids;}
 async function calRefresh(force){
   if(!ready()||!calAvail()||CAL.busy)return;const c=cfg().cal;if(!c.on)return;
   if(!force&&(CAL.status==='error'||CAL.status==='stale')&&DENY.indexOf(CAL.code)>=0)return; // a refusal is only retried when the viewer asks
   CAL.busy=true;CAL.tried=Date.now();if(!CAL.at)CAL.status='loading';schedule();
   const t=today();let last=addDays(t,27);S.tasks.forEach(x=>{if(!x.done&&x.due&&x.due>last)last=x.due;});if(last>addDays(t,60))last=addDays(t,60);
-  const from=at(t,0),to=at(addDays(last,1),0),evs=[],ok=new Set();let err=null;
+  const from=at(t,0),to=at(addDays(last,1),0),evs=[],ok=new Set(),seen=new Set();let err=null;
   for(const id of calIds()){
     try{let token='',pages=0;
       do{const input={startTime:iso(from),endTime:iso(to),pageSize:250,orderBy:'startTime'};if(TZ)input.timeZone=TZ;if(id)input.calendarId=id;if(token)input.pageToken=token;
-        const q=await gcCall('list_events',input,true);(q.events||[]).forEach(e=>{const n=normEvent(e,id);if(n)evs.push(n);});token=q.nextPageToken||'';
+        const q=await gcCall('list_events',input,true);(q.events||[]).forEach(e=>{const n=normEvent(e,id);if(n&&!seen.has(n.id)){seen.add(n.id);evs.push(n);}}); // a calendar read under two names counts oncetoken=q.nextPageToken||'';
       }while(token&&++pages<6);
       ok.add(id);
     }catch(e){err=e||{};if(DENY.indexOf(err.code)>=0)break;}
@@ -923,7 +923,7 @@ async function calRefresh(force){
   if(err&&DENY.indexOf(err.code)>=0){if(err.code==='approval_required'&&CAL.at){CAL.status='stale';CAL.code=err.code;}else{CAL.events=[];CAL.at=0;CAL.okCals=new Set();CAL.status='error';CAL.code=err.code;}}
   else{if(ok.size){CAL.events=evs;CAL.okCals=ok;CAL.from=from;CAL.to=to;CAL.at=Date.now();}
     CAL.status=err?(ok.size?'partial':'error'):'ok';CAL.code=err?(err.code||'upstream_error'):'';
-    if(ok.size)reconcile();}
+    if(ok.size){reconcile();setTimeout(resumePending,0);}} // finish any placement that was cut short
   schedule();bankBox();
 }
 /* calendar -> log: a placeholder moved in Google Calendar moves here; one deleted there is dropped here */
@@ -977,29 +977,77 @@ function spentOn(tid,cid){let m=0;S.sessions.forEach(x=>{if(x.taskId===tid&&(x.c
 function chunkFor(tid){const t=S.tasks.get(tid);if(!t)return null;const ch=getChunks(t),i=ch.findIndex(x=>!x.done);if(i<0)return null;const c=ch[i];
   return{id:c.id,idx:i+1,n:ch.length,goal:c.goal||'',lvl:c.lvl||2,note:c.note||'',min:c.min,left:Math.round(c.min-spentOn(tid,c.id))};}
 function phOf(t){return(t.blocks||[]).filter(b=>!b.x).concat((t.chunks||[]).filter(x=>x.ev&&!x.done).map(x=>x.ev));}
-function calLocal(id,cal,s,e,free){const x=CAL.events.find(v=>v.id===id);if(x){x.s=s;x.e=e;x.free=free;}else CAL.events.push({id:id,cal:cal||'',s:s,e:e,free:free});}
-/* log -> calendar: one placeholder per open chunk; placeholders of removed chunks and old-style blocks are freed */
-async function applyChunkPlan(tid,rows,dropped){
-  let t=S.tasks.get(tid);if(!t)return;const now=Date.now(),chunks=clone(t.chunks||[]),n=chunks.length;let fail=null,placed=0,miss=0;
-  toast('Placing placeholders on your calendar…');
-  const rel=(dropped||[]).concat((t.blocks||[]).filter(b=>!b.x&&b.e>now)),relOk={};
-  for(const b of rel){try{await gcUpdate(b,{summary:'✖ '+t.title,availability:'AVAILABILITY_FREE'});relOk[b.id]=1;calLocal(b.id,b.cal,b.s,b.e,true);}catch(e){fail=e||{};break;}}
-  for(const r of rows){if(fail)break;const x=chunks.find(y=>y.id===r.p.id);if(!x)continue;const title=chunkTitle('⏱ ',t.title,chunks.indexOf(x)+1,n);
-    try{if(r.slot){if(x.ev&&x.ev.e>now){await gcUpdate(x.ev,{startTime:iso(r.slot.s),endTime:iso(r.slot.e),summary:title,description:chunkDesc(x)});x.ev=Object.assign({},x.ev,{s:r.slot.s,e:r.slot.e,c:Date.now()});}else x.ev=await gcCreate(title,r.slot,10,false,chunkDesc(x));calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,false);placed++;}
-      else{miss++;if(x.ev&&x.ev.e>now){await gcUpdate(x.ev,{summary:'✖ '+t.title,availability:'AVAILABILITY_FREE'});calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,true);x.ev=null;}}}
-    catch(e){fail=e||{};}}
-  t=S.tasks.get(tid);if(t)put('tasks',tid,Object.assign({},t,{chunks:chunks,blocks:(t.blocks||[]).map(b=>relOk[b.id]?Object.assign({},b,{x:true}):b)}));
-  if(fail)toast(calMsg(fail.code)+' '+placed+' placeholder'+(placed===1?' was':'s were')+' placed. Check your calendar before trying again.');
-  else toast(placed+' placeholder'+(placed===1?'':'s')+' on your calendar'+(miss?', '+miss+' without a free slot':'')+'.');
-  schedule();setTimeout(()=>calRefresh(true),3000);
+function calLocal(id,cal,s,e,free,title){let hit=false;CAL.events.forEach(x=>{if(x.id!==id)return;hit=true;x.s=s;x.e=e;x.free=free;if(title!=null)x.t=title;});
+  if(!hit)CAL.events.push({id:id,cal:cal||'',s:s,e:e,free:free,t:title||''});}
+/* every calendar event the log keeps track of: placeholders, old-style blocks, the running session, the alert */
+function linkedIds(){const L={};S.tasks.forEach(t=>{(t.blocks||[]).forEach(b=>{if(b&&b.id)L[b.id]=1;});(t.chunks||[]).forEach(x=>{if(x.ev&&x.ev.id)L[x.ev.id]=1;});});
+  const a=active();if(a&&a.ev&&a.ev.id)L[a.ev.id]=1;const al=S.config.get('alert');if(al&&al.id)L[al.id]=1;return L;}
+/* placeholders that a cut-off run made but never recorded (the app was closed or lost its connection mid-way):
+   starting in the future (so never a session, running or just finished), titled for this task, linked to nothing. They are reused before anything new is made, so nothing is doubled. */
+function orphansOf(title){if(!title)return [];const L=linkedIds(),now=Date.now(),p='⏱ '+title,seen={};
+  // one calendar can be read under two names (its id and "primary"), so each event is taken once
+  return CAL.events.filter(e=>{if(seen[e.id]||e.free||e.s<=now||L[e.id]||!e.t)return false;if(e.t!==p&&!(e.t.indexOf(p+' (')===0&&/\(\d+\/\d+\)$/.test(e.t)))return false;seen[e.id]=1;return true;}).sort((a,b)=>a.s-b.s);}
+/* a moved or freed placeholder can be sent twice safely, so a dropped connection gets one more try */
+async function gcRetry(f){try{return await f();}catch(e){if(!e||!e.retryable)throw e;await new Promise(z=>setTimeout(z,1500+Math.random()*1500));return await f();}}
+/* log -> calendar: one placeholder per open chunk; placeholders of removed chunks and old-style blocks are freed.
+   Each chunk is recorded the moment its placeholder exists, and chunks still marked "pend" are finished later by
+   resumePending, so a run cut short (app closed, phone locked, connection lost) never leaves the plan half-made. */
+let placing=0;
+async function applyChunkPlan(tid,rows,dropped,quiet){
+  let t=S.tasks.get(tid);if(!t)return;placing++;
+  try{
+    const now=Date.now();let fail=null,placed=0,miss=0;
+    if(!quiet)toast('Placing '+(rows.length>1?rows.length+' placeholders':'the placeholder')+' on your calendar… keep the log open for a few seconds.');
+    const rel=(dropped||[]).concat((t.blocks||[]).filter(b=>!b.x&&b.e>now)),relOk={};
+    for(const b of rel){try{await gcRetry(()=>gcUpdate(b,{summary:'✖ '+t.title,availability:'AVAILABILITY_FREE'}));relOk[b.id]=1;calLocal(b.id,b.cal,b.s,b.e,true,'✖ '+t.title);}catch(e){fail=e||{};break;}}
+    if(Object.keys(relOk).length){t=S.tasks.get(tid);if(t)put('tasks',tid,Object.assign({},t,{blocks:(t.blocks||[]).map(b=>relOk[b.id]?Object.assign({},b,{x:true}):b)}));}
+    const orph=t?orphansOf(t.title):[];
+    for(const r of rows){if(fail)break;
+      const cur=S.tasks.get(tid);if(!cur||cur.done)break;
+      const chunks=clone(cur.chunks||[]),x=chunks.find(y=>y.id===r.p.id);if(!x||x.done)continue;
+      const title=chunkTitle('⏱ ',cur.title,chunks.indexOf(x)+1,chunks.length);
+      try{
+        if(r.slot){
+          if(!(x.ev&&x.ev.e>now)&&orph.length){const o=orph.shift();x.ev={id:o.id,cal:o.cal,s:o.s,e:o.e,c:Date.now()};} // reuse, never double
+          if(x.ev&&x.ev.e>now){await gcRetry(()=>gcUpdate(x.ev,{startTime:iso(r.slot.s),endTime:iso(r.slot.e),summary:title,description:chunkDesc(x)}));x.ev=Object.assign({},x.ev,{s:r.slot.s,e:r.slot.e,c:Date.now()});}
+          else x.ev=await gcCreate(title,r.slot,10,false,chunkDesc(x)); // a failed create is not repeated here: it may have gone through, and the next run reuses it
+          calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,false,title);placed++;}
+        else{miss++;if(x.ev&&x.ev.e>now){await gcRetry(()=>gcUpdate(x.ev,{summary:'✖ '+cur.title,availability:'AVAILABILITY_FREE'}));calLocal(x.ev.id,x.ev.cal,x.ev.s,x.ev.e,true,'✖ '+cur.title);x.ev=null;}}
+        delete x.pend;
+        put('tasks',tid,Object.assign({},cur,{chunks:chunks}));} // recorded now, not at the end
+      catch(e){fail=e||{};}}
+    const left=rows.length-placed-miss;
+    if(fail){if(!quiet||DENY.indexOf(fail.code)>=0)toast(calMsg(fail.code)+' '+placed+' of '+rows.length+' placeholders placed. The other '+left+' will be placed the next time the log reads your calendar.');}
+    else if(!quiet)toast(placed+' placeholder'+(placed===1?'':'s')+' on your calendar'+(miss?', '+miss+' without a free slot':'')+'.');
+    else if(placed&&quiet===true)toast(placed+' placeholder'+(placed===1?' that was':'s that were')+' left out earlier '+(placed===1?'is':'are')+' now on your calendar.');
+    schedule();setTimeout(()=>calRefresh(true),3000);
+  }finally{placing--;}
 }
+/* chunks still marked "pend" after a run that was cut short or failed get their placeholders when the log next reads the
+   calendar: at most once every 5 minutes per task, never while another placement is running or for the chunk in progress. */
+const resumeAt={};
+async function resumePending(){if(placing||!ready()||!cfg().cal.on||!calAvail()||!CAL.at)return;
+  const c=cfg().cal,a=active(),now=Date.now(),gap=c.breakMin*6e4;
+  for(const [tid,t] of Array.from(S.tasks.entries())){
+    if(t.done||!t.useCal||!(t.chunks||[]).some(x=>x.pend&&!x.done))continue;
+    if(resumeAt[tid]&&now-resumeAt[tid]<3e5)continue;resumeAt[tid]=now;
+    const excl={};t.chunks.forEach(x=>{if(x.pend&&x.ev)excl[x.ev.id]=1;});orphansOf(t.title).forEach(o=>{excl[o.id]=1;});
+    const end=t.due&&t.due>=today()?t.due:addDays(today(),6),occ=busyList(excl),rows=[];let from=now;
+    for(const x of t.chunks){if(x.done)continue;
+      if(!x.pend){if(x.ev&&x.ev.e>now)from=Math.max(from,x.ev.e+gap);continue;}
+      if(a&&a.taskId===tid&&a.chunkId===x.id)continue;
+      const len=Math.max(0,Math.round(x.min-spentOn(tid,x.id)));if(len<5){rows.push({p:{id:x.id},slot:null});continue;}
+      const sl=slotFor(len,from,end,occ,loadOf(x.lvl,len));rows.push({p:{id:x.id},slot:sl});if(sl){occ.push([sl.s,sl.e]);from=sl.e+gap;}}
+    if(rows.length)await applyChunkPlan(tid,rows,[],true);}}
 /* open chunks without a placeholder (the one a session used up, a chunk added after a session) get one */
-async function placeMissing(tid){const t=S.tasks.get(tid);if(!t||t.done||!t.useCal||!cfg().cal.on||!calAvail())return;if(!CAL.at)await calRefresh(true);if(!CAL.at)return;
-  const c=cfg().cal,chunks=getChunks(t),n=chunks.length,end=t.due&&t.due>=today()?t.due:addDays(today(),6),occ=busyList(),now=Date.now();let from=now,ch=false;
-  for(const x of chunks){if(x.done)continue;if(x.ev&&x.ev.e>now){from=Math.max(from,x.ev.e+c.breakMin*6e4);continue;}
+async function placeMissing(tid){let t=S.tasks.get(tid);if(!t||t.done||!t.useCal||!cfg().cal.on||!calAvail())return;if(!CAL.at)await calRefresh(true);if(!CAL.at)return;
+  if(!Array.isArray(t.chunks)||!t.chunks.length){const g=getChunks(t);if(!g.length)return;t=Object.assign({},t,{chunks:g});put('tasks',tid,t);}
+  const c=cfg().cal,end=t.due&&t.due>=today()?t.due:addDays(today(),6),excl={},now=Date.now(),rows=[];let from=now;
+  orphansOf(t.title).forEach(o=>{excl[o.id]=1;});const occ=busyList(excl); // a leftover placeholder's time is free to reuse
+  for(const x of t.chunks){if(x.done)continue;if(x.ev&&x.ev.e>now){from=Math.max(from,x.ev.e+c.breakMin*6e4);continue;}
     const len=Math.round(x.min-spentOn(tid,x.id));if(len<5)continue;const ld=loadOf(x.lvl,len),sl=slotFor(len,from,end,occ,ld)||slotFor(len,from,addDays(end,14),occ,ld);if(!sl)continue;
-    try{x.ev=await gcCreate(chunkTitle('⏱ ',t.title,chunks.indexOf(x)+1,n),sl,10,false,chunkDesc(x));calLocal(x.ev.id,x.ev.cal,sl.s,sl.e,false);occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;ch=true;}catch(e){break;}}
-  if(ch){const cur=S.tasks.get(tid);if(cur)put('tasks',tid,Object.assign({},cur,{chunks:chunks}));}}
+    rows.push({p:{id:x.id},slot:sl});occ.push([sl.s,sl.e]);from=sl.e+c.breakMin*6e4;}
+  if(rows.length)await applyChunkPlan(tid,rows,[],2);}
 /* keeps every placeholder clear of the running session and of each other; a placeholder also grows when its chunk gets extra time */
 async function reflow(firstTid){
   const c=cfg().cal;if(!c.on||!calAvail())return;if(!CAL.at)await calRefresh(true);if(!CAL.at)return;
@@ -1018,8 +1066,8 @@ async function reflow(firstTid){
   if(!jobs.length)return;
   const res={};let moved=0,freed=0,fail=null;
   for(const j of jobs){if(fail)break;
-    try{if(j.slot){await gcUpdate(j.ev,{startTime:iso(j.slot.s),endTime:iso(j.slot.e),summary:'⏱ '+j.base});res[j.cid]=Object.assign({},j.ev,{s:j.slot.s,e:j.slot.e,c:Date.now()});calLocal(j.ev.id,j.ev.cal,j.slot.s,j.slot.e,false);moved++;}
-      else{await gcUpdate(j.ev,{summary:'✖ '+j.base,availability:'AVAILABILITY_FREE'});res[j.cid]=null;calLocal(j.ev.id,j.ev.cal,j.ev.s,j.ev.e,true);freed++;}}
+    try{if(j.slot){await gcUpdate(j.ev,{startTime:iso(j.slot.s),endTime:iso(j.slot.e),summary:'⏱ '+j.base});res[j.cid]=Object.assign({},j.ev,{s:j.slot.s,e:j.slot.e,c:Date.now()});calLocal(j.ev.id,j.ev.cal,j.slot.s,j.slot.e,false,'⏱ '+j.base);moved++;}
+      else{await gcUpdate(j.ev,{summary:'✖ '+j.base,availability:'AVAILABILITY_FREE'});res[j.cid]=null;calLocal(j.ev.id,j.ev.cal,j.ev.s,j.ev.e,true,'✖ '+j.base);freed++;}}
     catch(e){fail=e||{};}}
   const byTask={};jobs.forEach(j=>{if(j.cid in res)(byTask[j.tid]=byTask[j.tid]||{})[j.cid]=res[j.cid];});
   Object.keys(byTask).forEach(tid=>{const t=S.tasks.get(tid);if(!t)return;put('tasks',tid,Object.assign({},t,{chunks:(t.chunks||[]).map(x=>x.id in byTask[tid]?Object.assign({},x,{ev:byTask[tid][x.id]}):x)}));});
@@ -1030,10 +1078,10 @@ async function reflow(firstTid){
 /* one reusable calendar event carries the "time is up" pop-up, so alerts never pile up */
 async function setAlert(when,title){const c=cfg().cal;if(!c.on||c.alert===false||!calAvail()||when<=Date.now()+6e4)return;
   const al=S.config.get('alert'),f={summary:'⏰ Time is up: '+title,startTime:iso(when),endTime:iso(when+5*6e4),useDefaultReminders:false,overrideReminders:[{method:'popup',minutes:0}],availability:'AVAILABILITY_FREE'};
-  if(al&&al.id){try{await gcUpdate(al,f);calLocal(al.id,al.cal,when,when+5*6e4,true);return;}catch(e){if(DENY.indexOf(e&&e.code)>=0)return;}}
-  try{const ev=await gcCreate(f.summary,{s:when,e:when+5*6e4},0,true);put('config','alert',{id:ev.id,cal:ev.cal});calLocal(ev.id,ev.cal,ev.s,ev.e,true);}catch(e){}}
+  if(al&&al.id){try{await gcUpdate(al,f);calLocal(al.id,al.cal,when,when+5*6e4,true,f.summary);return;}catch(e){if(DENY.indexOf(e&&e.code)>=0)return;}}
+  try{const ev=await gcCreate(f.summary,{s:when,e:when+5*6e4},0,true);put('config','alert',{id:ev.id,cal:ev.cal});calLocal(ev.id,ev.cal,ev.s,ev.e,true,f.summary);}catch(e){}}
 async function parkAlert(){const al=S.config.get('alert');if(!al||!al.id||!calAvail()||!cfg().cal.on)return;const t=Math.floor(Date.now()/6e4)*6e4-5*6e4;
-  try{await gcUpdate(al,{summary:'⏰ Self-Study Log timer (idle)',startTime:iso(t),endTime:iso(t+5*6e4),useDefaultReminders:false});calLocal(al.id,al.cal,t,t+5*6e4,true);}catch(e){}}
+  try{await gcUpdate(al,{summary:'⏰ Self-Study Log timer (idle)',startTime:iso(t),endTime:iso(t+5*6e4),useDefaultReminders:false});calLocal(al.id,al.cal,t,t+5*6e4,true,'⏰ Self-Study Log timer (idle)');}catch(e){}}
 /* session start: the chunk's placeholder moves to now (or a session event is made), then the alert and the other placeholders follow */
 async function calOnStart(st){
   const c=cfg().cal;if(!c.on||!calAvail())return;let a=active();if(!a||a.start!==st)return;
@@ -1042,7 +1090,7 @@ async function calOnStart(st){
   try{if(ch&&ch.ev&&ch.ev.e>Date.now()){await gcUpdate(ch.ev,{startTime:iso(st),endTime:iso(e),summary:sum});ev=Object.assign({},ch.ev,{s:st,e:e,c:Date.now()});}
     else ev=await gcCreate(sum,{s:st,e:e},null,false,ch?chunkDesc(ch):MARK);}
   catch(err){toast(calMsg(err&&err.code)+' This session is not on your calendar.');return;}
-  calLocal(ev.id,ev.cal,ev.s,ev.e,false);
+  calLocal(ev.id,ev.cal,ev.s,ev.e,false,sum);
   if(ch&&ch.ev){ch.ev=null;const cur=S.tasks.get(a.taskId);if(cur)put('tasks',a.taskId,Object.assign({},cur,{chunks:chunks}));}
   a=active();
   if(!a||a.start!==st){try{await gcUpdate(ev,{endTime:iso(Math.max(st+6e4,Date.now())),summary:sum.replace('▶','✅')});}catch(err){}return;}
@@ -1058,7 +1106,7 @@ async function calOnResume(st){const a=active();if(!a||a.start!==st||!cfg().cal.
 async function calOnFinish(a,endTs,o){if(!cfg().cal.on||!calAvail())return;
   await parkAlert();
   if(a.ev){const e=Math.max(a.ev.s+6e4,endTs),f={endTime:iso(e),summary:chunkTitle(o.discard?'✖ ':'✅ ',a.title,a.chunkIdx,a.chunkN)};if(o.discard)f.availability='AVAILABILITY_FREE';
-    try{await gcUpdate(a.ev,f);calLocal(a.ev.id,a.ev.cal,a.ev.s,e,!!o.discard);}catch(err){toast(calMsg(err&&err.code)+' Your calendar was not updated for this session.');}}
+    try{await gcUpdate(a.ev,f);calLocal(a.ev.id,a.ev.cal,a.ev.s,e,!!o.discard,f.summary);}catch(err){toast(calMsg(err&&err.code)+' Your calendar was not updated for this session.');}}
   if(!a.taskId)return;
   if(o.taskDone){await releaseBlocks(a.taskId,'✅ ',true);return;}
   await placeMissing(a.taskId);await reflow(a.taskId);schedule();}
@@ -1066,7 +1114,7 @@ async function calOnFinish(a,endTs,o){if(!cfg().cal.on||!calAvail())return;
 async function releaseBlocks(id,prefix,persist,extra){
   const t=S.tasks.get(id);if(!t||!calAvail()||!cfg().cal.on)return;
   const now=Date.now(),fut=(t.blocks||[]).filter(b=>!b.x&&b.e>now).concat((t.chunks||[]).filter(x=>x.ev&&x.ev.e>now).map(x=>x.ev),extra||[]);if(!fut.length)return;const ok={};
-  for(const b of fut){try{await gcUpdate(b,{summary:prefix+t.title,availability:'AVAILABILITY_FREE'});ok[b.id]=1;calLocal(b.id,b.cal,b.s,b.e,true);}catch(e){break;}}
+  for(const b of fut){try{await gcUpdate(b,{summary:prefix+t.title,availability:'AVAILABILITY_FREE'});ok[b.id]=1;calLocal(b.id,b.cal,b.s,b.e,true,prefix+t.title);}catch(e){break;}}
   if(persist){const cur=S.tasks.get(id);if(cur)put('tasks',id,Object.assign({},cur,{blocks:(cur.blocks||[]).map(b=>ok[b.id]?Object.assign({},b,{x:true}):b),chunks:(cur.chunks||[]).map(x=>x.ev&&ok[x.ev.id]?Object.assign({},x,{ev:null}):x)}));}
   if(Object.keys(ok).length<fut.length)toast('Some calendar placeholders for this task could not be freed. Check your calendar.');
   schedule();
@@ -1117,7 +1165,7 @@ function bankBox(){
   if(!CAL.at){el.innerHTML='<p class="muted small">'+(CAL.status==='error'?esc(calMsg(CAL.code)):'Reading your calendar…')+'</p>';return;}
   const was=$('#f-plan'),keepTick=was?was.checked:null;
   const due=$('#f-due').value||'',t=today(),old=sheetCtx.id?S.tasks.get(sheetCtx.id):null,excl={};
-  if(old){(old.blocks||[]).forEach(b=>{if(!b.x)excl[b.id]=1;});(old.chunks||[]).forEach(x=>{if(x.ev)excl[x.ev.id]=1;});}
+  if(old){(old.blocks||[]).forEach(b=>{if(!b.x)excl[b.id]=1;});(old.chunks||[]).forEach(x=>{if(x.ev)excl[x.ev.id]=1;});orphansOf(old.title).forEach(o=>{excl[o.id]=1;});}
   const wk=addDays(t,6),soon=due&&due>=t&&due<=wk,bEnd=soon?due:wk,busy=busyList(excl),pf=freeMin('pref',t,bEnd,busy),ef=freeMin('eve',t,bEnd,busy),bLim=at(addDays(bEnd,1),0);
   let h='<p><b>Time bank</b> '+(soon?'until the due date, '+esc(labelDay(due)):'for the next 7 days')+': <span class="mono">'+fmtMin(pf)+'</span> free between '+hh(c.workStart)+' and '+hh(c.workEnd)+', plus <span class="mono">'+fmtMin(ef)+'</span> in the evening.</p>';
   const ch=sheetCtx.chunks,n=ch.length,run=active(),pieces=ch.map((x,i)=>({id:x.id,i:i,lvl:x.lvl||2,min:x.done||(run&&run.taskId===sheetCtx.id&&run.chunkId===x.id)?0:Math.max(0,Math.round(x.min-(sheetCtx.id?spentOn(sheetCtx.id,x.id):0)))})).filter(p=>p.min>=5);
@@ -1569,6 +1617,8 @@ document.addEventListener('click',e=>{
       const chunks=sheetCtx.chunks.filter(x=>{if(x.done||x.min>0)return true;if(x.ev)dropped.push(x.ev);return false;});
       const estMin=chunks.length?sumMin(chunks):(Math.round((parseFloat($('#f-est').value)||0)*60)||null);
       const tick=$('#f-plan'),useCal=tick?tick.checked:!!(old&&old.useCal),rows=tick&&tick.checked&&sheetCtx.plan?sheetCtx.plan.rows:null,loggedAny=!!(old&&(loggedByTask().get(tid)||0)>0);
+      // chunks about to be placed are marked, so a placement cut short is finished later instead of forgotten
+      chunks.forEach(x=>{if(rows&&!x.done&&rows.some(r=>r.p.id===x.id))x.pend=1;else delete x.pend;});
       put('tasks',tid,Object.assign({},old||{done:false,created:Date.now()},{title:title,course:$('#f-course').value.trim(),type:$('#f-type').value,est:estMin,est0:loggedAny?(old.est0||old.est||estMin):estMin,due:$('#f-due').value||'',chunks:chunks,useCal:useCal}));closeSheet();
       if(rows)applyChunkPlan(tid,rows,dropped);else if(tick&&!tick.checked&&old)releaseBlocks(tid,'✖ ',true,dropped);break;}
     case 'task-del':if(armed(b,'Tap again to delete')){releaseBlocks(sheetCtx.id,'\u2716 ',false);del('tasks',sheetCtx.id);closeSheet();}break;
